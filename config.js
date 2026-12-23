@@ -38,12 +38,12 @@ window.SITE = {
     }
   },
   "whatsapp": [
-    "970597213372",
-    "970567213372"
+    "970598280480",
+    "970597213372"
   ],
   "whatsappShow": [
-    "0597213372",
-    "0567213372"
+    "0598280480",
+    "0597213372"
   ],
   "address": {
     "ar": "غزة الرمال - شارع خالد بن الوليد ",
@@ -66,12 +66,12 @@ window.SITE = {
     }
   },
   "gold": {
-    "price": 339,
-    "change": "+0.6%",
+    "price": 336,
+    "change": "-0.3%",
     "karat": 21,
     "updated": {
-      "ar": "11:01 ص",
-      "en": "11:01 AM"
+      "ar": "3:56 م",
+      "en": "3:56 PM"
     },
     "detailsUrl": "https://goldprice.org/ar",
     "history": [
@@ -82,14 +82,14 @@ window.SITE = {
       348,
       341,
       337,
-      339
+      336
     ],
     "sync": true,
     "histDay": "2026-12-23",
     "lastSync": {
-      "at": 1798016474725,
+      "at": 1798034161460,
       "src": "gold-api.com",
-      "oz": 12035.278222459345
+      "oz": 11951.980771350589
     }
   },
   "welcome": {
@@ -1054,7 +1054,141 @@ window.SITE = {
     "setsCat": "set",
     "readyImg": "assets/img/welcome.jpg"
   },
-  "sections": [],
+  "sections": [
+    {
+      "id": "ipstory",
+      "type": "text",
+      "pos": "end",
+      "title": {
+        "ar": "منذ 1960",
+        "en": "Since 1960"
+      },
+      "sub": {
+        "ar": "",
+        "en": ""
+      },
+      "on": {
+        "_sub": false
+      },
+      "items": [
+        {
+          "title": {
+            "ar": "وليد اسحق فهيد",
+            "en": "Walid Ishaq Fheid"
+          },
+          "body": {
+            "ar": "اسحق PLUS من مجموعة وليد اسحق فهيد منذ 1960. سبائك وأونصات من الذهب الخالص عيار 24 (999.9)، صُنعت في غزة، ومفحوصة ومدموغة من دائرة المعادن الثمينة.",
+            "en": "Ishaq PLUS is part of the Walid Ishaq Fheid group since 1960: fine gold bars and coins, 24K (999.9), made in Gaza and assayed and hallmarked by the Precious Metals Department."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ipgal",
+      "type": "gallery",
+      "pos": "end",
+      "layout": "grid",
+      "title": {
+        "ar": "من مصنعنا",
+        "en": "From our workshop"
+      },
+      "sub": {
+        "ar": "",
+        "en": ""
+      },
+      "on": {
+        "_sub": false,
+        "wa": true,
+        "share": true
+      },
+      "items": [
+        {
+          "img": "assets/img/ip-bars.webp",
+          "caption": {
+            "ar": "سبيكة 1 غرام: خريطة فلسطين، وعلى الخلف 999.9",
+            "en": "1 g bar: map of Palestine, 999.9 on the back"
+          }
+        },
+        {
+          "img": "assets/img/ip-card.webp",
+          "caption": {
+            "ar": "بطاقة السبيكة",
+            "en": "The bar card"
+          }
+        },
+        {
+          "img": "assets/img/ip-coin-box.webp",
+          "caption": {
+            "ar": "نصف أونصة 15.55 غرام",
+            "en": "Half ounce, 15.55 g"
+          }
+        },
+        {
+          "img": "assets/img/ip-coin-rubble.webp",
+          "caption": {
+            "ar": "من الركام للذهب الخالص",
+            "en": "From rubble to pure gold"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ipfaq",
+      "type": "faq",
+      "pos": "end",
+      "title": {
+        "ar": "أسئلة شائعة",
+        "en": "FAQ"
+      },
+      "sub": {
+        "ar": "",
+        "en": ""
+      },
+      "on": {
+        "_sub": false
+      },
+      "items": [
+        {
+          "q": {
+            "ar": "ماذا يعني 999.9؟",
+            "en": "What does 999.9 mean?"
+          },
+          "a": {
+            "ar": "ذهب خالص بنسبة 99.99%، أي عيار 24.",
+            "en": "Gold that is 99.99% pure, which is 24 karat."
+          }
+        },
+        {
+          "q": {
+            "ar": "كيف أطلب؟",
+            "en": "How do I order?"
+          },
+          "a": {
+            "ar": "اختر المنتج والعدد ثم اضغط زر الإرسال، فتصلنا بطاقة طلبك على واتساب مع السعر والتاريخ والوقت.",
+            "en": "Pick the product and quantity, then press send: your order card reaches us on WhatsApp with the price, date and time."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ipreels",
+      "type": "reels",
+      "pos": "end",
+      "layout": "rail",
+      "title": {
+        "ar": "فيديوهات المصنع",
+        "en": "Workshop videos"
+      },
+      "sub": {
+        "ar": "",
+        "en": ""
+      },
+      "on": {
+        "_sub": false
+      },
+      "items": []
+    }
+  ],
   "hideNative": [],
   "text": {
     "ar": {},
@@ -1198,33 +1332,88 @@ window.SITE = {
     "cat": "bars",
     "start": true,
     "ask": false,
-    "src": "gold",
+    "src": "own",
     "karats": [
-      24,
-      22,
-      21
+      24
     ],
-    "gram": {},
+    "gram": {
+      "k24": 386
+    },
     "fee": 0,
     "round": 1,
-    "img": "assets/img/bar.jpg",
-    "def": 3,
+    "img": "assets/img/ip-bar-front.webp",
+    "def": 0,
     "title": {
-      "ar": "",
-      "en": ""
+      "ar": "اسحق PLUS",
+      "en": "Ishaq PLUS"
     },
     "rows": [
       {
+        "id": "plus-1g",
         "w": 1,
         "on": true,
         "label": {
-          "ar": "",
-          "en": ""
-        }
+          "ar": "سبيكة",
+          "en": "bar"
+        },
+        "name": {
+          "ar": "سبيكة اسحق PLUS",
+          "en": "Ishaq PLUS bar"
+        },
+        "imgs": [
+          "assets/img/ip-bar-front.webp",
+          "assets/img/ip-bar-back.webp",
+          "assets/img/ip-card.webp"
+        ],
+        "add": 0,
+        "price": 650,
+        "model": "assets/models/ip-bar.glb",
+        "model2": "assets/models/ip-card.glb",
+        "d3": true
+      },
+      {
+        "id": "plus-half-oz",
+        "w": 15.55,
+        "on": true,
+        "label": {
+          "ar": "نصف أونصة",
+          "en": "half ounce"
+        },
+        "name": {
+          "ar": "نصف أونصة اسحق PLUS",
+          "en": "Ishaq PLUS half ounce"
+        },
+        "imgs": [
+          "assets/img/ip-coin.webp",
+          "assets/img/ip-coin-box.webp",
+          "assets/img/ip-coin-rubble.webp"
+        ],
+        "add": 0,
+        "price": 10000,
+        "model": "assets/models/bar-plus-half-oz-ksfd9uxo8.glb",
+        "d3": true
+      },
+      {
+        "id": "plus-1oz",
+        "w": 31.1,
+        "on": true,
+        "label": {
+          "ar": "أونصة",
+          "en": "ounce"
+        },
+        "name": {
+          "ar": "أونصة اسحق PLUS",
+          "en": "Ishaq PLUS ounce"
+        },
+        "imgs": [
+          "assets/img/ip-oz-placeholder.webp"
+        ],
+        "add": 0,
+        "price": 19500
       },
       {
         "w": 2.5,
-        "on": true,
+        "on": false,
         "label": {
           "ar": "",
           "en": ""
@@ -1232,7 +1421,7 @@ window.SITE = {
       },
       {
         "w": 5,
-        "on": true,
+        "on": false,
         "label": {
           "ar": "",
           "en": ""
@@ -1240,7 +1429,7 @@ window.SITE = {
       },
       {
         "w": 10,
-        "on": true,
+        "on": false,
         "label": {
           "ar": "",
           "en": ""
@@ -1248,23 +1437,15 @@ window.SITE = {
       },
       {
         "w": 20,
-        "on": true,
+        "on": false,
         "label": {
           "ar": "",
           "en": ""
         }
       },
       {
-        "w": 31.1,
-        "on": true,
-        "label": {
-          "ar": "أونصة",
-          "en": "ounce"
-        }
-      },
-      {
         "w": 50,
-        "on": true,
+        "on": false,
         "label": {
           "ar": "",
           "en": ""
@@ -1272,7 +1453,7 @@ window.SITE = {
       },
       {
         "w": 100,
-        "on": true,
+        "on": false,
         "label": {
           "ar": "",
           "en": ""
@@ -1282,10 +1463,42 @@ window.SITE = {
     "on": true,
     "_allIdx": 0,
     "model": "assets/models/goldbar-1pjfkhw3j.glb",
-    "d3": true
+    "d3": false,
+    "sub": {
+      "ar": "ذهب خالص عيار 24 · 999.9 · صُنع في غزة",
+      "en": "Fine gold 24K · 999.9 · Gaza made"
+    },
+    "share": true
   },
   "d3o": {
-    "assets/models/goldbar-1pjfkhw3j.glb": 823112
+    "assets/models/goldbar-1pjfkhw3j.glb": 823112,
+    "assets/models/ip-bar.glb": 463844,
+    "assets/models/ip-card.glb": 560116,
+    "assets/models/ip-coin.glb": 1252132,
+    "assets/models/bar-plus-half-oz-ksfd9uxo8.glb": 1942068
+  },
+  "owner": {
+    "on": true,
+    "site": "isaacjewellery",
+    "url": "https://rzqhcqexeukcvutofpav.supabase.co",
+    "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6cWhjcWV4ZXVrY3Z1dG9mcGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMTgwODAsImV4cCI6MjExMzU5NDA4MH0.LuESZ2XKkOQ75QPTv-5Wjx7oWvi3escnikA-u4CL6Xg",
+    "picks": 2,
+    "secs": {
+      "ipstory": "pick",
+      "ipgal": "pick",
+      "ipfaq": "pick",
+      "ipreels": "addon"
+    },
+    "pk": {
+      "ipstory": true,
+      "ipgal": true
+    },
+    "wa": "970597213372",
+    "note": {
+      "ar": "",
+      "en": ""
+    },
+    "price": {}
   },
   "ogPages": 1
 };

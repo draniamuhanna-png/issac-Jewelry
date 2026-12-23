@@ -143,6 +143,7 @@ const waLink = txt => `https://wa.me/${waNum}?text=${encodeURIComponent(txt)}`;
 const canFiles = fl => { try { return !!(window.isSecureContext && location.protocol !== 'file:' && typeof navigator.share === 'function' && navigator.canShare && navigator.canShare({ files: fl })) } catch (e) { return false } };
 const filesOK = () => canFiles([new File(['x'], 'card.png', { type: 'image/png' })]);
 async function sendShop(text, files, pre) {
+  { const c = window.__ownCur || {}; own('order', c.id || null, c.name || null, c.x); if (c.x) delete c.x }
   files = (files || []).filter(Boolean);
   if (files.length && !pre && canFiles(files)) {
     toast(t('pickShop')); try { await navigator.share({ files, text }); return 'share' } catch (e) { if (e && e.name === 'AbortError') return 'abort' } }
@@ -322,6 +323,7 @@ rail.addEventListener('scroll', () => requestAnimationFrame(setDot), { passive: 
 
 /* ===== السبائك: جدول الأوزان والعيار والسعر، وإرسال الاختيار للمحل ببطاقة (يُفعَّل من الاستوديو) ===== */
 Object.assign(T.ar, { barsT: 'اختاري سبيكتك', barsS: 'حدّدي العيار والوزن ليظهر السعر', barsW: 'الوزن', barsG: 'سعر الغرام', barsP: 'السعر', barsQ: 'العدد', barsAsk: 'السعر عند الطلب', barsSend: 'أرسلي اختيارك للمحل', barsOrder: 'طلب سبيكة ذهب', barsBar: 'سبيكة', barsAt: 'السعر بتاريخ', barsAtT: 'الساعة', barsNote: 'يُثبَّت السعر عند تأكيد المحل.', barsNoteAsk: 'يرسل لك المحل السعر عند الطلب.', barsLive: 'حسب سعر الذهب اليوم', barsMsg: 'السلام عليكم، أرغب بطلب سبيكة ذهب:', barsGram: 'غ', barsTot: 'الإجمالي', bars360: 'حرّكي السبيكة بإصبعك' });
+Object.assign(T.ar, { barsItem: 'المنتج' }); Object.assign(T.en, { barsItem: 'Product' });
 Object.assign(T.en, { barsT: 'Choose your gold bar', barsS: 'Pick the karat and weight to see the price', barsW: 'Weight', barsG: 'Gram price', barsP: 'Price', barsQ: 'Qty', barsAsk: 'Price on request', barsSend: 'Send your choice to the shop', barsOrder: 'Gold bar order', barsBar: 'Bar', barsAt: 'Price on', barsAtT: 'at', barsNote: 'The price is fixed when the shop confirms.', barsNoteAsk: 'The shop will send you the price.', barsLive: 'Based on today’s gold price', barsMsg: 'Hello, I would like to order a gold bar:', barsGram: 'g', barsTot: 'Total', bars360: 'Drag to rotate' });
 var BST = null;
 function barsCfg() { const B = S.bars; return B && B.on ? B : null }
@@ -330,11 +332,31 @@ function barsRows() { const B = barsCfg(); return ((B && B.rows) || []).filter(r
 function barsKarats() { const B = barsCfg(), k = ((B && B.karats) || [24]).map(Number).filter(x => x > 0); return k.length ? k : [24] }
 function barsGram(k) { const B = barsCfg() || {}, own = +((B.gram || {})['k' + k]); let g = B.src === 'own' && own > 0 ? own : (+S.gold.price || 0) * k / (+S.gold.karat || 21); g += +B.fee || 0; return g }
 function barsRound(v) { const r = +((barsCfg() || {}).round) || 1; return Math.round(v / r) * r }
-function barsPrice(k, w, n) { return barsRound(barsGram(k) * w) * (n || 1) }
-function barsWL(r) { const l = nm(r.label || {}); return fmt(r.w) + ' ' + t('barsGram') + (l ? ' · ' + l : '') }
+function barsFixed(r) { return r && +r.price > 0 ? +r.price : 0 }
+function barsPrice(k, w, n, r) { if (barsFixed(r)) return barsFixed(r) * (n || 1); return barsRound(barsGram(k) * w + (+((r || {}).add) || 0)) * (n || 1) }
+function barsAllFixed() { const rs = barsRows(); return rs.length > 0 && rs.every(barsFixed) }
+function barsWL(r) { const n = barsName(r); if (n) return n + ' · ' + fmtW(r.w) + ' ' + t('barsGram'); const l = nm(r.label || {}); return fmtW(r.w) + ' ' + t('barsGram') + (l ? ' · ' + l : '') }
 function barsImg(r) { const B = barsCfg() || {}; return (r && r.img) || B.img || 'assets/img/bar.jpg' }
 function barsWhen() { const d = new Date(), hh = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0'); return { date: `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`, time: lang === 'ar' ? `${hh % 12 || 12}:${mm} ${hh < 12 ? 'ص' : 'م'}` : `${hh % 12 || 12}:${mm} ${hh < 12 ? 'AM' : 'PM'}` } }
 function bars3d() { const B = barsCfg(); return !!(B && B.model && B.d3 !== false) }
+/* v45: منتج لكل وزن (اسم، صور، 360°، مبلغ إضافي) + إحصائيات المالك */
+window.__ownHooks = 1;
+const own = (k, id, name, x) => { try { window.__own && window.__own(k, id, name, x) } catch (e) { } };
+const fmtW = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+function barsName(r) { return r ? nm(r.name || {}) : '' }
+function barsId(r) { return r ? String(r.id || r.w) : '' }
+function barsKeyOf(r) { return 'bar:' + barsId(r) }
+function barsImgs(r) { const a = ((r && r.imgs) || []).filter(Boolean); return a.length ? a : [barsImg(r)] }
+function barsModel(r) { const B = barsCfg(); if (r && r.model && r.d3 !== false) return r.model; return bars3d() ? B.model : '' }
+function barsCur(r) { const id = barsKeyOf(r), n = barsWL(r); window.__ownCur = { id, name: n }; return { id, n } }
+function barsLink(r) { const pu = pageUrl(); return pu ? pu + '#b=' + encodeURIComponent(barsId(r)) : '' }
+let BSL = 0;
+function barsTop(md, img, pics, NS, md2) {
+  const mvOf = (src, ph) => `<model-viewer src="${esc(src)}" poster="${esc(drv(img))}" alt="${esc(t('barsBar'))}" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="800" rotation-per-second="24deg" interaction-prompt="none" shadow-intensity="1.1" shadow-softness="0.9" exposure="1.15" environment-image="neutral" camera-orbit="-25deg 72deg 125%" min-camera-orbit="auto 15deg 50%" max-camera-orbit="auto 165deg 200%" field-of-view="30deg" loading="eager" reveal="auto"></model-viewer><span class="d3h">360° · ${t('bars360')}</span>`, mv = md ? mvOf(md) : '';
+  if (NS <= 1) return md ? mv : pic(img, 'bar');
+  return `<div class="btrack">${md ? `<div class="bsl s3d">${mv}</div>` : ''}${md2 ? `<div class="bsl s3d">${mvOf(md2, 1)}</div>` : ''}${pics.map(s => `<div class="bsl">${pic(s, 'bar')}</div>`).join('')}</div><button type="button" class="arr prev" data-bsn="-1" aria-label="prev">${ic('chev')}</button><button type="button" class="arr next" data-bsn="1" aria-label="next">${ic('chev')}</button><div class="bgd">${Array(NS).fill(0).map((x, k) => `<i class="${k ? '' : 'on'}" data-bs="${k}"></i>`).join('')}</div>`;
+}
+function barsSlide(k) { const d = $('#bars .btop.deck'); if (!d) return; const n = +d.dataset.n || 1; BSL = (k % n + n) % n; const tr = d.querySelector('.btrack'); tr.style.transform = `translateX(${(getComputedStyle(tr).direction === 'rtl' ? 1 : -1) * BSL * 100}%)`; d.querySelectorAll('.bgd i').forEach((x, j) => x.classList.toggle('on', j === BSL)); d.classList.toggle('on3d', !!d.querySelector('.s3d') && BSL === 0) }
 function barsRender() {
   const box = $('#bars'); if (!box) return; const B = barsCfg(), K = barsKey();
   if (!B || curCat !== K) { box.hidden = true; box.innerHTML = ''; box.dataset.sig = ''; rail.hidden = false; $('#dots').hidden = false; return }
@@ -344,29 +366,30 @@ function barsRender() {
   /* السبائك بلا منتجات: يظهر القسم وحده بلا شريط فارغ */
   const hasIt = catList(K).length || S.looks.some(l => (l.cats || []).includes(K));
   rail.hidden = !hasIt; $('#dots').hidden = !hasIt;
-  const r = rows[BST.i], g = Math.round(barsGram(BST.k)), m3 = bars3d(), img = barsImg(r);
+  const r = rows[BST.i], g = Math.round(barsGram(BST.k)), md = barsModel(r), m3 = !!md, img = barsImg(r), ims = barsImgs(r), pics = m3 ? ((r && r.imgs) || []).filter(Boolean) : ims, md2 = m3 && r && r.model2 && r.d3 !== false ? r.model2 : '', NS = (m3 ? 1 : 0) + (md2 ? 1 : 0) + pics.length;
   box.hidden = false;
   /* الجزء العلوي (السبيكة 360° أو صورتها، والعنوان) يُرسم مرة واحدة كي لا يُعاد تحميل المجسّم مع كل اختيار */
-  const sig = [m3 ? B.model : '', img, nm(B.title), nm(B.sub), lang].join('|');
+  const sig = [md, md2, pics.join(','), img, nm(B.title), nm(B.sub), lang].join('|');
   if (box.dataset.sig !== sig) {
     if (m3) d3Lib();
     box.dataset.sig = sig;
-    box.innerHTML = `<div class="bw"><div class="btop ${m3 ? 'is3d' : ''}">${m3 ? `<model-viewer src="${esc(B.model)}" poster="${esc(drv(img))}" alt="${esc(t('barsBar'))}" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="800" rotation-per-second="24deg" interaction-prompt="none" shadow-intensity="1.1" shadow-softness="0.9" exposure="1.15" environment-image="neutral" camera-orbit="-25deg 72deg 125%" min-camera-orbit="auto 15deg 50%" max-camera-orbit="auto 165deg 200%" field-of-view="30deg" loading="eager" reveal="auto"></model-viewer><span class="d3h">360° · ${t('bars360')}</span>` : pic(img, 'bar')}</div>
+    box.innerHTML = `<div class="bw"><div class="btop ${m3 ? 'is3d' : ''} ${NS > 1 ? 'deck' : ''}" data-n="${NS}">${barsTop(md, img, pics, NS, md2)}</div>
       <div class="bhd"><b>${esc(nm(B.title) || t('barsT'))}</b><small>${esc(nm(B.sub) || t('barsS'))}</small></div><div class="bdyn"></div></div>`;
   }
-  const mv = box.querySelector('.btop model-viewer'); if (mv && !mv.__gl) { mv.__gl = 1; mv.addEventListener('load', () => { try { mv.model.materials.forEach(m => { const p = m.pbrMetallicRoughness; if (!p.baseColorTexture.texture && !p.metallicRoughnessTexture.texture && p.roughnessFactor >= .99) { p.setRoughnessFactor(.32); p.setMetallicFactor(1) } }) } catch (e) {} }) }
+  box.querySelectorAll('.btop model-viewer').forEach(mv => { if (mv.__gl) return; mv.__gl = 1; mv.addEventListener('pointerdown', () => { const r0 = barsRows()[BST.i]; if (r0) { const c = barsCur(r0); own('view', c.id, c.n) } }); mv.addEventListener('load', () => { try { mv.model.materials.forEach(m => { const p = m.pbrMetallicRoughness; if (!p.baseColorTexture.texture && !p.metallicRoughnessTexture.texture && p.roughnessFactor >= .99) { p.setRoughnessFactor(.32); p.setMetallicFactor(1) } }) } catch (e) {} }) })
   $('#bars .bdyn').innerHTML = `
-    <div class="blab"><span>${t('karatGold')}</span>${ask ? '' : `<em>${t('barsG')} <b>₪${fmt(g)}</b></em>`}</div>
+    <div class="blab"><span>${t('karatGold')}</span>${ask || barsAllFixed() ? '' : `<em>${t('barsG')} <b>₪${fmt(g)}</b></em>`}</div>
     <div class="bks">${ks.map(k => `<button type="button" class="${k === BST.k ? 'on' : ''}" data-bk="${k}">${k}</button>`).join('')}</div>
     <div class="blab"><span>${t('barsW')}</span></div>
-    <div class="bwts ${ask ? 'ask' : ''}">${rows.map((x, k) => `<button type="button" class="${k === BST.i ? 'on' : ''}" data-bi="${k}"><b>${fmt(x.w)} ${t('barsGram')}</b>${nm(x.label || {}) ? `<i>${esc(nm(x.label))}</i>` : ''}${ask ? '' : `<small>₪${fmt(barsPrice(BST.k, x.w))}</small>`}</button>`).join('')}</div>
-    ${r ? `<div class="bsum"><div class="bsi"><b>${t('barsBar')} ${esc(barsWL(r))} · ${t('karatGold')} ${BST.k}</b><small>${ask ? t('barsNoteAsk') : (S.gold.sync || B.src !== 'own' ? t('barsLive') + ' · ' : '') + t('barsNote')}</small></div>
+    <div class="bwts ${ask ? 'ask' : ''}">${rows.map((x, k) => `<button type="button" class="${k === BST.i ? 'on' : ''}" data-bi="${k}"><b>${fmtW(x.w)} ${t('barsGram')}</b>${nm(x.label || {}) ? `<i>${esc(nm(x.label))}</i>` : ''}${ask ? '' : `<small>₪${fmt(barsPrice(BST.k, x.w, 1, x))}</small>`}</button>`).join('')}</div>
+    ${r ? `<div class="bsum"><div class="bsi"><b>${barsName(r) ? '' : t('barsBar') + ' '}${esc(barsWL(r))} · ${t('karatGold')} ${BST.k}</b><small>${ask ? t('barsNoteAsk') : (B.src !== 'own' && !barsFixed(r) ? t('barsLive') + ' · ' : '') + t('barsNote')}</small></div>
       <div class="bq"><button type="button" data-bq="1" aria-label="+">+</button><b>${BST.n}</b><button type="button" data-bq="-1" aria-label="-">−</button></div>
-      <div class="bpr">${ask ? `<b class="ask">${t('barsAsk')}</b>` : `<small>${t('barsTot')}</small><b>₪${fmt(barsPrice(BST.k, r.w, BST.n))}</b>`}</div></div>
-    <button type="button" class="bsend" id="bsend">${ic('wa')}<span>${t('barsSend')}</span></button>` : ''}`;
+      <div class="bpr">${ask ? `<b class="ask">${t('barsAsk')}</b>` : `<small>${t('barsTot')}</small><b>₪${fmt(barsPrice(BST.k, r.w, BST.n, r))}</b>`}</div></div>
+    <div class="bacts"><button type="button" class="bsend" id="bsend">${ic('wa')}<span>${t('barsSend')}</span></button>${B.share ? `<button type="button" class="bshare" id="bshare" aria-label="${t('share')}">${ic('share')}</button>` : ''}</div>` : ''}`;
+  const dk = box.querySelector('.btop.deck'); if (dk && !dk.__s) { dk.__s = 1; BSL = 0; let x0 = null; dk.addEventListener('pointerdown', e => { if (e.target.closest('model-viewer,.arr,.bgd')) return; x0 = e.clientX }); dk.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) barsSlide(BSL + ((dx < 0) !== (getComputedStyle(dk).direction === 'rtl') ? 1 : -1)) }) }
 }
-function barsText(r, when) { const B = barsCfg(), ask = !!B.ask, L = [t('barsMsg'), '', `• ${t('barsBar')}: ${barsWL(r)}`, `• ${t('karatGold')}: ${BST.k}`, `• ${t('barsQ')}: ${BST.n}`];
-  if (!ask) L.push(`• ${t('barsG')}: ${fmt(Math.round(barsGram(BST.k)))} ₪`, `• ${t('barsTot')}: ${fmt(barsPrice(BST.k, r.w, BST.n))} ₪`, '', `${t('barsAt')} ${when.date} ${t('barsAtT')} ${when.time}`); else L.push(`• ${t('barsAsk')}`);
+function barsText(r, when) { const B = barsCfg(), ask = !!B.ask, L = [t('barsMsg'), '', `• ${barsName(r) ? t('barsItem') : t('barsBar')}: ${barsWL(r)}`, `• ${t('karatGold')}: ${BST.k}`, `• ${t('barsQ')}: ${BST.n}`];
+  if (!ask) L.push(...(barsFixed(r) ? [] : [`• ${t('barsG')}: ${fmt(Math.round(barsGram(BST.k)))} ₪`]), `• ${t('barsTot')}: ${fmt(barsPrice(BST.k, r.w, BST.n, r))} ₪`, '', `${t('barsAt')} ${when.date} ${t('barsAtT')} ${when.time}`); else L.push(`• ${t('barsAsk')}`);
   return L.join('\n') }
 async function barsCard(r, when) {
   try { await document.fonts.ready } catch (e) {}
@@ -383,17 +406,17 @@ async function barsCard(r, when) {
   x.fillStyle = C.ink; x.font = '800 50px Cairo, sans-serif'; x.fillText(t('barsOrder'), W / 2, 298);
   let y = 330;
   if (ph) { const X = P + 15, w2 = W - 2 * P - 30, h = phH - 30; x.save(); rr(X, y, w2, h, 34); x.clip(); x.fillStyle = C.bg; x.fillRect(X, y, w2, h); const sc = Math.max(w2 / ph.width, h / ph.height); x.drawImage(ph, X + w2 / 2 - ph.width * sc / 2, y + h / 2 - ph.height * sc / 2, ph.width * sc, ph.height * sc); x.restore(); y += phH }
-  const cells = [[t('barsW'), fmt(r.w) + ' ' + t('barsGram')], [t('karatGold'), String(BST.k)], [t('barsQ'), String(BST.n)]];
+  const cells = [[t('barsW'), fmtW(r.w) + ' ' + t('barsGram')], [t('karatGold'), String(BST.k)], [t('barsQ'), String(BST.n)]];
   const cw = (W - 2 * P - 30) / cells.length, bh = 150; rr(P + 15, y, W - 2 * P - 30, bh, 30); x.strokeStyle = C.line; x.lineWidth = 3; x.stroke();
   cells.forEach(([a, b], k) => { const cx = rtl ? W - P - 15 - cw * (k + .5) : P + 15 + cw * (k + .5); x.fillStyle = C.mut; x.font = '700 28px Cairo, sans-serif'; x.fillText(a, cx, y + 52, cw - 20); x.fillStyle = C.ink; x.font = '800 44px Cairo, sans-serif'; x.fillText(b, cx, y + 112, cw - 20);
     if (k) { const lx = rtl ? W - P - 15 - cw * k : P + 15 + cw * k; x.strokeStyle = C.line; x.lineWidth = 2; x.beginPath(); x.moveTo(lx, y + 25); x.lineTo(lx, y + bh - 25); x.stroke() } });
   y += bh + 30;
   rr(P + 15, y, W - 2 * P - 30, 150, 34); x.fillStyle = C.bg; x.fill();
   if (ask) { x.fillStyle = C.gold2 || C.gold; x.font = '800 56px Cairo, sans-serif'; x.fillText(t('barsAsk'), W / 2, y + 95) }
-  else { x.fillStyle = C.mut; x.font = '700 28px Cairo, sans-serif'; x.fillText(t('barsTot'), W / 2, y + 48); x.fillStyle = C.gold2 || C.gold; x.font = '800 62px Cairo, sans-serif'; x.direction = 'ltr'; x.fillText('₪ ' + fmt(barsPrice(BST.k, r.w, BST.n)), W / 2, y + 120); x.direction = rtl ? 'rtl' : 'ltr' }
+  else { x.fillStyle = C.mut; x.font = '700 28px Cairo, sans-serif'; x.fillText(t('barsTot'), W / 2, y + 48); x.fillStyle = C.gold2 || C.gold; x.font = '800 62px Cairo, sans-serif'; x.direction = 'ltr'; x.fillText('₪ ' + fmt(barsPrice(BST.k, r.w, BST.n, r)), W / 2, y + 120); x.direction = rtl ? 'rtl' : 'ltr' }
   y += 180;
   x.fillStyle = C.mut; x.font = '700 28px Cairo, sans-serif';
-  x.fillText(ask ? t('barsNoteAsk') : `${t('barsG')} ${BST.k}: ${fmt(Math.round(barsGram(BST.k)))} ₪ · ${t('barsAt')} ${when.date} ${t('barsAtT')} ${when.time}`, W / 2, y + 20, W - 2 * P - 40);
+  x.fillText(ask ? t('barsNoteAsk') : `${barsFixed(r) ? '' : t('barsG') + ' ' + BST.k + ': ' + fmt(Math.round(barsGram(BST.k))) + ' ₪ · '}${t('barsAt')} ${when.date} ${t('barsAtT')} ${when.time}`, W / 2, y + 20, W - 2 * P - 40);
   if (!ask) { x.font = '600 26px Cairo, sans-serif'; x.fillText(t('barsNote'), W / 2, y + 62, W - 2 * P - 40) }
   y += 100; rr(P + 15, y, W - 2 * P - 30, 100, 50); x.fillStyle = gg; x.fill(); x.fillStyle = '#2b2219'; x.font = '800 38px Cairo, sans-serif';
   const num = (S.whatsappShow && S.whatsappShow[0]) || ''; x.fillText(t('pcOrder') + (num ? '  ·  \u200E' + num : ''), W / 2, y + 64, W - 2 * P - 80);
@@ -402,12 +425,15 @@ async function barsCard(r, when) {
 }
 document.addEventListener('click', async e => {
   const box = e.target.closest('#bars'); if (!box || !BST) return; const B = barsCfg(); if (!B) return;
-  const k = e.target.closest('[data-bk]'), i = e.target.closest('[data-bi]'), q = e.target.closest('[data-bq]'), s = e.target.closest('#bsend');
+  const k = e.target.closest('[data-bk]'), i = e.target.closest('[data-bi]'), q = e.target.closest('[data-bq]'), s = e.target.closest('#bsend'), sh = e.target.closest('#bshare'), gd = e.target.closest('[data-bs],[data-bsn]');
+  if (gd) { barsSlide(gd.dataset.bs != null ? +gd.dataset.bs : BSL + +gd.dataset.bsn); return }
   if (k) { BST.k = +k.dataset.bk; barsRender(); return }
-  if (i) { BST.i = +i.dataset.bi; barsRender(); return }
-  if (q) { BST.n = Math.max(1, Math.min(99, BST.n + +q.dataset.bq)); barsRender(); return }
-  if (s) { const r = barsRows()[BST.i]; if (!r) return; const when = barsWhen(), pre = filesOK() ? null : window.open('', '_blank'); toast(t('prepCard')); let f = null; try { f = await barsCard(r, when) } catch (x) {} await sendShop(barsText(r, when), [f], pre) }
+  if (i) { BST.i = +i.dataset.bi; barsRender(); const r = barsRows()[BST.i]; if (r) { const c = barsCur(r); own('view', c.id, c.n) } return }
+  if (q) { BST.n = Math.max(1, Math.min(99, BST.n + +q.dataset.bq)); barsRender(); const r = barsRows()[BST.i]; if (r) { const c = barsCur(r); own('view', c.id, c.n) } return }
+  if (sh) { const r = barsRows()[BST.i]; if (!r) return; const c = barsCur(r); own('view', c.id, c.n); Share.share({ title: c.n, img: drv(barsImg(r)), link: barsLink(r), text: c.n + ' — ' + nm(S.brand) }); return }
+  if (s) { const r = barsRows()[BST.i]; if (!r) return; const c = barsCur(r); own('view', c.id, c.n); window.__ownCur.x = { qty: BST.n, amount: B.ask ? 0 : barsPrice(BST.k, r.w, BST.n, r) }; const when = barsWhen(), pre = filesOK() ? null : window.open('', '_blank'); toast(t('prepCard')); let f = null; try { f = await barsCard(r, when) } catch (x) {} await sendShop(barsText(r, when), [f], pre) }
 });
+window.__yjBars = () => { try { barsRender() } catch (e) { } };
 window.__barsCard = async () => { const r = barsRows()[BST ? BST.i : 0]; if (!r) return null; return barsCard(r, barsWhen()) };
 
 
@@ -591,7 +617,7 @@ const Pop = (() => {
   function unfocus() { item = null; box.classList.remove('focusing'); focus.classList.remove('on'); thumbs() }
   /* فيديو المنتج: ملف مرفوع، أو رابط Drive (مشغّل Drive)، أو يوتيوب */
   function showItem(it) {
-    item = it; clearTimeout(timer);
+    item = it; clearTimeout(timer); window.__ownCur = { id: 'item:' + it.id, name: nm(it) }; own('view', 'item:' + it.id, nm(it));
     const imgs = it.imgs && it.imgs.length ? it.imgs : (look && look.img ? [look.img] : ['']);
     slide.innerHTML = imgs.map(s => `<div class="isl">${pic(s, itIc(it), frameCss(s))}</div>`).join('') + (it.video ? `<div class="isl vsl">${yVid(it.video)}</div>` : '');
     const sr = look || it; $('#istars').innerHTML = sr.stars ? $('#lstars').innerHTML && look ? $('#lstars').innerHTML : Array(5).fill(0).map((_, i) => `<span style="opacity:${i < sr.stars ? 1 : .35}">${ic('star')}</span>`).join('') + (sr.reviews ? `<small>(${sr.reviews} ${t('rev')})</small>` : '') : '';
@@ -649,6 +675,7 @@ const Share = (() => {
   const opt = (href, icon, label, cls = '') => `<a class="shopt ${cls}" href="${href}" target="_blank" rel="noopener">${ic(icon)}<span>${label}</span></a>`;
   /* مشاركة عامة: صورة + نص + رابط */
   async function share({ title, img, link, text: tx, card, pc }) {
+    { const c = window.__ownCur || {}; own('share', c.id || null, c.name || title || null) }
     const text = tx ? tx + (link ? '\n' + link : '') : msg(title, link);
     if (nativeOK()) {
       try {
@@ -672,6 +699,7 @@ const Share = (() => {
       card ? t(pc ? 'pcNote' : 'giftCardNote') : link ? t('waNote') : t('shNoteLocal')); $('#shImg').classList.toggle('gcard', !!card); if (card) $('#shSave').onclick = () => saveFileX(card);
     $('#shFriend').onclick = () => { closeOv('shs'); share({ title, img, link, text: friendText, card, pc }) };
     if (card) $('#shShop').onclick = () => { closeOv('shs'); sendShop(shopTx, [card]) };
+    else { const a = $('#shBody .shopt.wa'); if (a) a.addEventListener('click', () => { const c = window.__ownCur || {}; own('order', c.id || null, c.name || title || null) }) }
   }
   return { share, wa, linkFor };
 })();
@@ -756,6 +784,7 @@ $('#wed').addEventListener('click', e => { const b = e.target.closest('button');
 /* ===== روابط مباشرة: #p=قطعة  #l=إطلالة  #w=صورة من أمهر العرسان ===== */
 function route() {
   const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('b') && barsCfg()) { const rows = barsRows(), j = rows.findIndex(x => barsId(x) === h.get('b')); if (j >= 0) { stack.slice().reverse().forEach(id => closeOv(id)); curCat = barsKey(); BST = BST || { k: barsKarats()[0], i: j, n: 1 }; BST.i = j; renderCats(); renderRail(); const c = barsCur(rows[j]); own('view', c.id, c.n, { ref: 'link' }); setTimeout(() => { const b = $('#bars'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 250) } return }
   if (!h.get('p') && !h.get('l') && !h.has('w') && !h.get('c')) return;
   stack.slice().reverse().forEach(id => closeOv(id));
   if (h.get('p') && byId(h.get('p'))) Mahr.det(h.get('p'), 'browse', { k: h.get('k'), d: h.get('d'), w: h.get('w'), q: h.get('q') });
@@ -974,7 +1003,7 @@ const Mahr = (() => {
       f.innerHTML = `<div class="in"><div class="tot"><div><span>${t('catPrice')}</span><b>${fmt(cs)} ₪</b></div><div style="text-align:end"><span>${t('goldTotal')}</span><b>${fmt(total())} ₪</b></div></div><div class="bar ${budgetMax() && counted() > budgetMax() ? 'bad' : ''}"><i style="width:${budgetMax() ? Math.min(100, counted() / budgetMax() * 100) : 0}%"></i></div><button type="button" class="gbtn" data-next>${t('next')}</button></div>`;
     } else if (st.step === 4) {
       f.innerHTML = `<div class="in"><button type="button" class="gbtn" id="mwa">${ic('wa')}<span>${t('shareWa')}</span></button><button type="button" class="skip" id="msave">${t('saveImg')}</button></div>`;
-      $('#mwa').onclick = async () => { const pre = filesOK() ? null : window.open('', '_blank'); toast(t('prepCard')); let f = null; try { f = await saveImage(1) } catch (e) { } await sendShop(cardText(), [f], pre) };
+      $('#mwa').onclick = async () => { window.__ownCur = { id: 'mahr', name: t('mahrT') }; const pre = filesOK() ? null : window.open('', '_blank'); toast(t('prepCard')); let f = null; try { f = await saveImage(1) } catch (e) { } await sendShop(cardText(), [f], pre) };
       $('#msave').onclick = saveImage;
     } else {
       f.innerHTML = `<div class="in"><button type="button" class="gbtn" data-next ${st.b === -1 ? 'disabled' : ''}>${t('next')}</button><button type="button" class="skip" data-next>${t('skip')}</button></div>`;
@@ -1040,7 +1069,7 @@ const Mahr = (() => {
   /* نافذة تفاصيل القطعة */
   const Det = (() => {
     let it = null, w = null, browse = false; const sl = $('#dslide');
-    function open(id, mode, o) { it = byId(id); browse = mode === 'browse'; $('#det').dataset.id = id; $('#det').dataset.mode = mode || ''; const s = browse ? null : st.sel[id]; w = s ? (s.w ?? null) : null; $('#det').classList.toggle('browse', browse); paint(); const di = it.imgs.length ? it.imgs : ['']; const hv = !!(it.video && !isPkg(it) && !phM()), d3 = has3d(it); if (d3) d3Lib(); sl.innerHTML = (d3 ? `<div class="d3s"><model-viewer src="${esc(it.model)}" alt="${esc(nm(it))}" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1200" rotation-per-second="26deg" interaction-prompt="none" shadow-intensity="1.2" shadow-softness="0.9" exposure="1.1" environment-image="neutral" camera-orbit="25deg 72deg 118%" min-camera-orbit="auto 15deg 45%" max-camera-orbit="auto 165deg 220%" field-of-view="30deg" loading="eager" reveal="auto"></model-viewer><span class="d3h">360° · ${lang === 'ar' ? 'حرّك القطعة بإصبعك' : 'Drag to rotate'}</span></div>` : '') + di.map(x => pic(x, itIc(it))).join('') + (hv ? `<div class="vsl">${yVid(it.video)}</div>` : ''); sl.scrollLeft = 0; const nd = di.length + (hv ? 1 : 0) + (d3 ? 1 : 0); $('#ddots').innerHTML = nd > 1 ? Array(nd).fill('<i></i>').join('') : ''; $('#wopts').classList.remove('show'); xOpen(it, o || {}); xPaint(); openOv('det'); sync(); xSync() }
+    function open(id, mode, o) { it = byId(id); browse = mode === 'browse'; if (it) { window.__ownCur = { id: 'item:' + it.id, name: nm(it) }; own('view', 'item:' + it.id, nm(it)) } $('#det').dataset.id = id; $('#det').dataset.mode = mode || ''; const s = browse ? null : st.sel[id]; w = s ? (s.w ?? null) : null; $('#det').classList.toggle('browse', browse); paint(); const di = it.imgs.length ? it.imgs : ['']; const hv = !!(it.video && !isPkg(it) && !phM()), d3 = has3d(it); if (d3) d3Lib(); sl.innerHTML = (d3 ? `<div class="d3s"><model-viewer src="${esc(it.model)}" alt="${esc(nm(it))}" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1200" rotation-per-second="26deg" interaction-prompt="none" shadow-intensity="1.2" shadow-softness="0.9" exposure="1.1" environment-image="neutral" camera-orbit="25deg 72deg 118%" min-camera-orbit="auto 15deg 45%" max-camera-orbit="auto 165deg 220%" field-of-view="30deg" loading="eager" reveal="auto"></model-viewer><span class="d3h">360° · ${lang === 'ar' ? 'حرّك القطعة بإصبعك' : 'Drag to rotate'}</span></div>` : '') + di.map(x => pic(x, itIc(it))).join('') + (hv ? `<div class="vsl">${yVid(it.video)}</div>` : ''); sl.scrollLeft = 0; const nd = di.length + (hv ? 1 : 0) + (d3 ? 1 : 0); $('#ddots').innerHTML = nd > 1 ? Array(nd).fill('<i></i>').join('') : ''; $('#wopts').classList.remove('show'); xOpen(it, o || {}); xPaint(); openOv('det'); sync(); xSync() }
     const cur = () => ({ id: it.id, w });
     /* البكج والبطاقة والصور المرقّمة (اختيار أكثر من صورة) */
     let pk = null, pw = {}, cs = new Set(), qm = {}, gq = 1;

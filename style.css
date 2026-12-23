@@ -723,3 +723,16 @@ a.qb{text-decoration:none}
 
 .bwts b,.bwts small{display:block;white-space:nowrap}
 @media (max-width:340px){.bwts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* v45: معرض منتج السبائك (360° أولاً ثم الصور بالأسهم) + زر المشاركة */
+.btop.deck{touch-action:pan-y}
+.btop .btrack{display:flex;width:100%;height:100%;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.btop.deck{height:270px}
+.btop .bsl{flex:0 0 100%;width:100%;height:100%;position:relative;overflow:hidden}.btop .bsl>img{width:100%;height:100%;object-fit:contain;display:block;padding:10px 46px 24px}
+.btop .bsl model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:#b8893a}
+.btop .arr{width:38px;height:38px;margin-top:-19px;border-radius:13px}.btop .arr.prev{right:8px}.btop .arr.next{left:8px}[dir=ltr] .btop .arr.prev{right:auto;left:8px}[dir=ltr] .btop .arr.next{left:auto;right:8px}
+.btop .bgd{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:3}
+.btop.deck .d3h{bottom:28px}
+.btop .bgd i{width:7px;height:7px;border-radius:50%;background:#fff9;box-shadow:0 0 0 1px #0002;cursor:pointer;transition:width .2s}.btop .bgd i.on{width:18px;border-radius:4px;background:#fff}
+.bacts{display:flex;gap:8px;margin-top:12px}.bacts .bsend{margin-top:0;flex:1}
+.bshare{flex:none;width:50px;height:50px;border-radius:50%;border:1.5px solid var(--gold);background:var(--card);color:var(--gold2);display:grid;place-items:center}.bshare svg{width:22px;height:22px}
