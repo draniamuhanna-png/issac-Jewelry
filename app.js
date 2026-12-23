@@ -336,7 +336,7 @@ function barsFixed(r) { return r && +r.price > 0 ? +r.price : 0 }
 function barsPrice(k, w, n, r) { if (barsFixed(r)) return barsFixed(r) * (n || 1); return barsRound(barsGram(k) * w + (+((r || {}).add) || 0)) * (n || 1) }
 function barsAllFixed() { const rs = barsRows(); return rs.length > 0 && rs.every(barsFixed) }
 function barsWL(r) { const n = barsName(r); if (n) return n + ' · ' + fmtW(r.w) + ' ' + t('barsGram'); const l = nm(r.label || {}); return fmtW(r.w) + ' ' + t('barsGram') + (l ? ' · ' + l : '') }
-function barsImg(r) { const B = barsCfg() || {}; return (r && r.img) || B.img || 'assets/img/bar.jpg' }
+function barsImg(r) { const B = barsCfg() || {}, im = ((r && r.imgs) || []).filter(Boolean); return im[0] || (r && r.img) || B.img || 'assets/img/bar.jpg' }
 function barsWhen() { const d = new Date(), hh = d.getHours(), mm = String(d.getMinutes()).padStart(2, '0'); return { date: `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`, time: lang === 'ar' ? `${hh % 12 || 12}:${mm} ${hh < 12 ? 'ص' : 'م'}` : `${hh % 12 || 12}:${mm} ${hh < 12 ? 'AM' : 'PM'}` } }
 function bars3d() { const B = barsCfg(); return !!(B && B.model && B.d3 !== false) }
 /* v45: منتج لكل وزن (اسم، صور، 360°، مبلغ إضافي) + إحصائيات المالك */
@@ -403,9 +403,9 @@ async function barsCard(r, when) {
   x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = 'center';
   if (logo) { x.save(); x.beginPath(); x.arc(W / 2, 130, 72, 0, 7); x.clip(); x.drawImage(logo, W / 2 - 72, 58, 144, 144); x.restore(); x.beginPath(); x.arc(W / 2, 130, 74, 0, 7); x.strokeStyle = C.gold; x.lineWidth = 3; x.stroke() }
   x.fillStyle = C.mut; x.font = '700 30px Cairo, sans-serif'; x.fillText(nm(S.brand), W / 2, 240);
-  x.fillStyle = C.ink; x.font = '800 50px Cairo, sans-serif'; x.fillText(t('barsOrder'), W / 2, 298);
+  x.fillStyle = C.ink; x.font = '800 50px Cairo, sans-serif'; x.fillText(barsName(r) ? (lang === 'ar' ? 'طلب ' : 'Order: ') + barsName(r) : t('barsOrder'), W / 2, 298, W - 2 * P - 40);
   let y = 330;
-  if (ph) { const X = P + 15, w2 = W - 2 * P - 30, h = phH - 30; x.save(); rr(X, y, w2, h, 34); x.clip(); x.fillStyle = C.bg; x.fillRect(X, y, w2, h); const sc = Math.max(w2 / ph.width, h / ph.height); x.drawImage(ph, X + w2 / 2 - ph.width * sc / 2, y + h / 2 - ph.height * sc / 2, ph.width * sc, ph.height * sc); x.restore(); y += phH }
+  if (ph) { const X = P + 15, w2 = W - 2 * P - 30, h = phH - 30; x.save(); rr(X, y, w2, h, 34); x.clip(); x.fillStyle = C.bg; x.fillRect(X, y, w2, h); const sc = (barsName(r) ? Math.min : Math.max)(w2 / ph.width, h / ph.height); x.drawImage(ph, X + w2 / 2 - ph.width * sc / 2, y + h / 2 - ph.height * sc / 2, ph.width * sc, ph.height * sc); x.restore(); y += phH }
   const cells = [[t('barsW'), fmtW(r.w) + ' ' + t('barsGram')], [t('karatGold'), String(BST.k)], [t('barsQ'), String(BST.n)]];
   const cw = (W - 2 * P - 30) / cells.length, bh = 150; rr(P + 15, y, W - 2 * P - 30, bh, 30); x.strokeStyle = C.line; x.lineWidth = 3; x.stroke();
   cells.forEach(([a, b], k) => { const cx = rtl ? W - P - 15 - cw * (k + .5) : P + 15 + cw * (k + .5); x.fillStyle = C.mut; x.font = '700 28px Cairo, sans-serif'; x.fillText(a, cx, y + 52, cw - 20); x.fillStyle = C.ink; x.font = '800 44px Cairo, sans-serif'; x.fillText(b, cx, y + 112, cw - 20);
@@ -644,8 +644,8 @@ const Pop = (() => {
   $('#fOpen').onclick = () => { if (item) showItem(item) };
   $('#fClose').onclick = unfocus;
   $('#lhots').addEventListener('click', e => { const b = e.target.closest('.hot'); if (b) focusOn(b.dataset.id) });
-  $('#ishare').onclick = () => { const it = item, im = firstImg(it) || (look && look.img); sharePc(it, { img: im }, (card, prev) => Share.share({ title: nm(it), img: prev, card, pc: 1, link: Share.linkFor('p', it.id) })) };
-  $('#iwa').onclick = e => { e.preventDefault(); const it = item, im = firstImg(it) || (look && look.img); sharePc(it, { img: im }, (card, prev) => Share.wa({ title: nm(it), img: prev, card, pc: 1, link: Share.linkFor('p', it.id), shopText: `${t('inq')} ${nm(it)} — ${noGold(it) ? nm(gtOf(it)) : G(it.weight) + ' — ' + t('karat') + ' ' + it.karat} — ${fmt(it.price)} ₪` })) };
+  $('#ishare').onclick = () => { if (item) window.__ownCur = { id: 'item:' + item.id, name: nm(item) }; const it = item, im = firstImg(it) || (look && look.img); sharePc(it, { img: im }, (card, prev) => Share.share({ title: nm(it), img: prev, card, pc: 1, link: Share.linkFor('p', it.id) })) };
+  $('#iwa').onclick = e => { e.preventDefault(); if (item) window.__ownCur = { id: 'item:' + item.id, name: nm(item) }; const it = item, im = firstImg(it) || (look && look.img); sharePc(it, { img: im }, (card, prev) => Share.wa({ title: nm(it), img: prev, card, pc: 1, link: Share.linkFor('p', it.id), shopText: `${t('inq')} ${nm(it)} — ${noGold(it) ? nm(gtOf(it)) : G(it.weight) + ' — ' + t('karat') + ' ' + it.karat} — ${fmt(it.price)} ₪` })) };
   function state() { const sh = $('#pop').classList.contains('show'); return sh ? { look: look && look.id, item: item && item.id, show: box.classList.contains('showItem'), focus: box.classList.contains('focusing'), j: idx() } : null }
   function restore(s, j) { if (!s) return; const l = s.look && S.looks.find(x => x.id === s.look), it = s.item && byId(s.item);
     if (l) { openLook(l); if (it && s.show) showItem(it); else if (it && s.focus) { const im = $('#lookImg'); const f = () => focusOn(it.id); im.complete ? f() : im.addEventListener('load', f, { once: true }) } }
@@ -777,8 +777,8 @@ function wedGal(src) {
   g.querySelector('.wgar.n').onclick = () => to(cur + 1); g.querySelector('.wgar.p').onclick = () => to(cur - 1); act(0) }
 function openWed(i) { const src = S.weddings[i]; if (!src) return; const link = Share.linkFor('w', i);
   $('#lbImg').src = src; wedGal(src); $('#lbWa').href = waLink(`${t('wedMsg')} ${i + 1})\n${link || absImg(src)}`.trim());
-  $('#lbWa').onclick = e => { e.preventDefault(); Share.wa({ title: `${t('wed')} ${i + 1}`, img: src, link, shopText: `${t('wedMsg')} ${i + 1})` }) };
-  $('#lbShare').onclick = () => shareIt(`${t('wed')} ${i + 1}`, src, link); openOv('lb') }
+  $('#lbWa').onclick = e => { e.preventDefault(); window.__ownCur = { id: 'wed:' + i, name: `${t('wed')} ${i + 1}` }; Share.wa({ title: `${t('wed')} ${i + 1}`, img: src, link, shopText: `${t('wedMsg')} ${i + 1})` }) };
+  $('#lbShare').onclick = () => (window.__ownCur = { id: 'wed:' + i, name: `${t('wed')} ${i + 1}` }) && shareIt(`${t('wed')} ${i + 1}`, src, link); openOv('lb') }
 $('#wed').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openWed(+b.dataset.w) });
 
 /* ===== روابط مباشرة: #p=قطعة  #l=إطلالة  #w=صورة من أمهر العرسان ===== */
@@ -1205,8 +1205,8 @@ const Mahr = (() => {
       return blob ? new File([blob], 'gift-' + it.id + '.png', { type: 'image/png' }) : null;
     }
     async function xGo(fn) { const r = xMsg(); if (r === false) return false; if (!r) return xNeed(); let card = null; try { card = await xCard(r) } catch (e) {} const prev = card ? URL.createObjectURL(card) : r.img; fn(r, card, prev); return true }
-    function xWa() { const r0 = xMsg(); if (r0 === false) return false; if (!r0) return xNeed(); xGo((r, card, prev) => Share.wa({ title: nm(it), img: prev, card, link: r.link, shopText: r.head + '\n' + r.body, friendText: nm(it) + ' — ' + nm(S.brand) + '\n' + r.body })); return true }
-    function xShare() { const r0 = xMsg(); if (r0 === false) return false; if (!r0) return xNeed(); xGo((r, card, prev) => Share.share({ title: nm(it), img: prev, card, link: r.link, text: nm(it) + ' — ' + nm(S.brand) + '\n' + r.body })); return true }
+    function xWa() { if (it) window.__ownCur = { id: 'item:' + it.id, name: nm(it) }; const r0 = xMsg(); if (r0 === false) return false; if (!r0) return xNeed(); xGo((r, card, prev) => Share.wa({ title: nm(it), img: prev, card, link: r.link, shopText: r.head + '\n' + r.body, friendText: nm(it) + ' — ' + nm(S.brand) + '\n' + r.body })); return true }
+    function xShare() { if (it) window.__ownCur = { id: 'item:' + it.id, name: nm(it) }; const r0 = xMsg(); if (r0 === false) return false; if (!r0) return xNeed(); xGo((r, card, prev) => Share.share({ title: nm(it), img: prev, card, link: r.link, text: nm(it) + ' — ' + nm(S.brand) + '\n' + r.body })); return true }
 
     function paint() {
       const s = browse ? null : st.sel[it.id], on = !!s;
@@ -1223,8 +1223,8 @@ const Mahr = (() => {
     function sync() { const i = idx(), n = sl.children.length; $$('#ddots i').forEach((d, k) => d.classList.toggle('on', k === i)); $('#dprev').hidden = $('#dnext').hidden = n < 2; $('#dprev').disabled = i <= 0; $('#dnext').disabled = i >= n - 1 }
     sl.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
     $('#dprev').onclick = () => go(-1); $('#dnext').onclick = () => go(1);
-    $('#dshare').onclick = () => { if (xShare()) return; const x0 = it, o = { w: hasW(x0) ? weightOf(cur()) : null, price: priceOf(cur()) }; sharePc(x0, o, (card, prev) => Share.share({ title: nm(x0), img: prev, card, pc: 1, link: Share.linkFor('p', x0.id) })) };
-    $('#dwa').onclick = e => { e.preventDefault(); if (xWa()) return; const x0 = it, o = { w: hasW(x0) ? weightOf(cur()) : null, price: priceOf(cur()) }; sharePc(x0, o, (card, prev) => Share.wa({ title: nm(x0), img: prev, card, pc: 1, link: Share.linkFor('p', x0.id), shopText: `${t('inq')} ${nm(x0)} — ${noGold(x0) ? nm(gtOf(x0)) : G(o.w) + ' — ' + t('karat') + ' ' + x0.karat} — ${fmt(o.price)} ₪` })) };
+    $('#dshare').onclick = () => { if (it) window.__ownCur = { id: 'item:' + it.id, name: nm(it) }; if (xShare()) return; const x0 = it, o = { w: hasW(x0) ? weightOf(cur()) : null, price: priceOf(cur()) }; sharePc(x0, o, (card, prev) => Share.share({ title: nm(x0), img: prev, card, pc: 1, link: Share.linkFor('p', x0.id) })) };
+    $('#dwa').onclick = e => { e.preventDefault(); if (it) window.__ownCur = { id: 'item:' + it.id, name: nm(it) }; if (xWa()) return; const x0 = it, o = { w: hasW(x0) ? weightOf(cur()) : null, price: priceOf(cur()) }; sharePc(x0, o, (card, prev) => Share.wa({ title: nm(x0), img: prev, card, pc: 1, link: Share.linkFor('p', x0.id), shopText: `${t('inq')} ${nm(x0)} — ${noGold(x0) ? nm(gtOf(x0)) : G(o.w) + ' — ' + t('karat') + ' ' + x0.karat} — ${fmt(o.price)} ₪` })) };
     /* لمس فراغ خارج لوحة الأوزان يغلقها */
     $('#det').addEventListener('click', e => { if (!e.target.closest('#wopts,#dw')) $('#wopts').classList.remove('show') });
     $('#dgo').onclick = () => {

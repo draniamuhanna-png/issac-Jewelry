@@ -66,12 +66,12 @@ window.SITE = {
     }
   },
   "gold": {
-    "price": 336,
-    "change": "-0.3%",
+    "price": 337,
+    "change": "+0.0%",
     "karat": 21,
     "updated": {
-      "ar": "3:56 م",
-      "en": "3:56 PM"
+      "ar": "4:59 م",
+      "en": "4:59 PM"
     },
     "detailsUrl": "https://goldprice.org/ar",
     "history": [
@@ -82,14 +82,14 @@ window.SITE = {
       348,
       341,
       337,
-      336
+      337
     ],
     "sync": true,
     "histDay": "2026-12-23",
     "lastSync": {
-      "at": 1798034161460,
+      "at": 1798037940981,
       "src": "gold-api.com",
-      "oz": 11951.980771350589
+      "oz": 11978.567837459344
     }
   },
   "welcome": {
@@ -1168,7 +1168,8 @@ window.SITE = {
             "en": "Pick the product and quantity, then press send: your order card reaches us on WhatsApp with the price, date and time."
           }
         }
-      ]
+      ],
+      "off": true
     },
     {
       "id": "ipreels",
@@ -1186,7 +1187,8 @@ window.SITE = {
       "on": {
         "_sub": false
       },
-      "items": []
+      "items": [],
+      "off": true
     }
   ],
   "hideNative": [],
@@ -1390,7 +1392,7 @@ window.SITE = {
         ],
         "add": 0,
         "price": 10000,
-        "model": "assets/models/bar-plus-half-oz-ksfd9uxo8.glb",
+        "model": "assets/models/ip-coin.glb",
         "d3": true
       },
       {
@@ -1474,31 +1476,13 @@ window.SITE = {
     "assets/models/goldbar-1pjfkhw3j.glb": 823112,
     "assets/models/ip-bar.glb": 463844,
     "assets/models/ip-card.glb": 560116,
-    "assets/models/ip-coin.glb": 1252132,
-    "assets/models/bar-plus-half-oz-ksfd9uxo8.glb": 1942068
+    "assets/models/ip-coin.glb": 1252132
   },
   "owner": {
     "on": true,
     "site": "isaacjewellery",
     "url": "https://rzqhcqexeukcvutofpav.supabase.co",
-    "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6cWhjcWV4ZXVrY3Z1dG9mcGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMTgwODAsImV4cCI6MjExMzU5NDA4MH0.LuESZ2XKkOQ75QPTv-5Wjx7oWvi3escnikA-u4CL6Xg",
-    "picks": 2,
-    "secs": {
-      "ipstory": "pick",
-      "ipgal": "pick",
-      "ipfaq": "pick",
-      "ipreels": "addon"
-    },
-    "pk": {
-      "ipstory": true,
-      "ipgal": true
-    },
-    "wa": "970597213372",
-    "note": {
-      "ar": "",
-      "en": ""
-    },
-    "price": {}
+    "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6cWhjcWV4ZXVrY3Z1dG9mcGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMTgwODAsImV4cCI6MjExMzU5NDA4MH0.LuESZ2XKkOQ75QPTv-5Wjx7oWvi3escnikA-u4CL6Xg"
   },
   "ogPages": 1
 };

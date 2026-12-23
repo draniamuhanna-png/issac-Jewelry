@@ -7,27 +7,16 @@ window.OWNER = {
   "url": "https://rzqhcqexeukcvutofpav.supabase.co",
   "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6cWhjcWV4ZXVrY3Z1dG9mcGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMTgwODAsImV4cCI6MjExMzU5NDA4MH0.LuESZ2XKkOQ75QPTv-5Wjx7oWvi3escnikA-u4CL6Xg"
  },
- "picks": 2,
- "secs": {
-  "ipstory": "pick",
-  "ipgal": "pick",
-  "ipfaq": "pick",
-  "ipreels": "addon"
- },
+ "picks": 0,
+ "secs": {},
  "paid": [],
  "addon": {
-  "wa": "970597213372",
-  "note": {
-   "ar": "",
-   "en": ""
-  },
+  "wa": "",
+  "note": "",
   "price": {}
  },
  "def": {
-  "picked": [
-   "ipstory",
-   "ipgal"
-  ]
+  "picked": []
  },
  "brand": {
   "ar": "مجوهرات اسحاق",
@@ -256,6 +245,6 @@ window.OWNER = {
  },
  "designer": {
   "name": "رانيا مهنا",
-  "wa": "970597213372"
+  "wa": ""
  }
 };

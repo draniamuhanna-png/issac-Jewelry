@@ -15,8 +15,23 @@
   };
   var jget = function (k, d) { try { var v = JSON.parse(ls.get(k)); return v == null ? d : v } catch (e) { return d } };
   var K_EV = 'own-ev-' + SID, K_SET = 'own-set-' + SID, K_LSET = 'own-lset-' + SID, K_DAY = 'own-day-' + SID;
-  var vid = ls.get('own-vid'); if (!vid) { vid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); ls.set('own-vid', vid) }
-  var dev = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') ? 'm' : 'd';
+  /* معرّف الجهاز: يُحفظ في التخزين وفي كوكي معاً، فلا يُعدّ الجهاز زائراً جديداً إن امتلأ التخزين أو مُسح */
+  var ck = function (k) { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : null };
+  var setCk = function (k, v, days) { try { document.cookie = k + '=' + encodeURIComponent(v) + '; max-age=' + days * 86400 + '; path=/; SameSite=Lax' } catch (e) { } };
+  var vid = ls.get('own-vid') || ck('own_vid'); if (!vid) vid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  ls.set('own-vid', vid); setCk('own_vid', vid, 400);
+  /* لا نسجّل من معاينة الاستوديو، ولا من ملف مفتوح على الجهاز، ولا من خادم تجربة محلي */
+  /* الروبوتات ومعاينات الروابط (واتساب، فيسبوك، تيليجرام، جوجل…) والمتصفحات الآلية لا تُحسب */
+  var BOT = !!navigator.webdriver || /bot|crawl|spider|slurp|facebookexternalhit|facebot|meta-external|whatsapp|telegram|twitter|linkedin|discord|slack|skype|pinterest|embedly|preview|headless|lighthouse|pagespeed|gtmetrix|ahrefs|semrush|yandex|baidu|petal|bytespider|applebot|google-|googleother|vercel|netlify|github-camo|prerender|phantom|puppeteer|playwright/i.test(navigator.userAgent || '');
+  try { if (window.top !== window.self && !EDIT) { var ref0 = document.referrer || ''; if (/claude\.ai|claudeusercontent|localhost/.test(ref0)) BOT = true } } catch (e) { }
+  var LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname);
+  /* نوع الجهاز كما يذكره المتصفح فقط (لا يُعرف طراز الآيفون بدقة) */
+  var UA = navigator.userAgent || '', mob = /Mobi|Android|iPhone|iPad/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  var brandOf = function (s) { s = s || ''; return /SM-|SAMSUNG|Galaxy/i.test(s) ? 'Samsung' : /Redmi|Xiaomi|\bMI\b|POCO|\b2\d{3}[A-Z0-9]{4,}/i.test(s) ? 'Xiaomi' : /HUAWEI|Honor|\b(ELE|VOG|ANA|NOH|JNY|LYA)-/i.test(s) ? 'Huawei' : /OPPO|\bCPH\d/i.test(s) ? 'Oppo' : /vivo|\bV2\d{3}/i.test(s) ? 'Vivo' : /Pixel/i.test(s) ? 'Pixel' : /Infinix/i.test(s) ? 'Infinix' : /TECNO/i.test(s) ? 'Tecno' : /Nokia/i.test(s) ? 'Nokia' : /OnePlus/i.test(s) ? 'OnePlus' : /moto/i.test(s) ? 'Motorola' : '' };
+  var devT = /iPhone/.test(UA) ? 'iPhone' : (/iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1)) ? 'iPad' : /Android/.test(UA) ? (brandOf(UA) || 'Android') : /Windows/.test(UA) ? 'Windows' : /Macintosh|Mac OS X/.test(UA) ? 'Mac' : /CrOS/.test(UA) ? 'Chromebook' : /Linux/.test(UA) ? 'Linux' : '';
+  var dev = (mob ? 'm' : 'd') + (devT ? '|' + devT : '');
+  /* أندرويد على كروم يخفي الطراز في النص العام، فنسأل المتصفح عنه إن سمح */
+  var hints = (devT === 'Android' && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) ? Promise.race([navigator.userAgentData.getHighEntropyValues(['model']).then(function (h) { var b = brandOf(h && h.model); if (b) { devT = b; dev = 'm|' + b } }).catch(function () { }), new Promise(function (r) { setTimeout(r, 900) })]) : Promise.resolve();
   var lang = function () { return document.documentElement.lang === 'en' ? 'en' : 'ar' };
 
   /* ===== الأقسام: أساسية دائماً، اختيارية حسب اختيار المالك، إضافية مقفلة إلا إذا فُعّلت ===== */
@@ -67,10 +82,10 @@
   }
 
   /* ===== تسجيل الأحداث ===== */
-  var seen = {};
+  var seen = {}, last = {};
   function send(rec) {
     if (LIVE) {
-      if (EDIT) return; /* معاينة الاستوديو لا تُرسل لقاعدة البيانات الحقيقية */
+      if (EDIT || LOCAL || BOT) return; /* معاينة الاستوديو والملفات المحلية لا تُرسل لقاعدة البيانات الحقيقية */
       try {
         fetch(URL0 + '/rest/v1/site_events', { method: 'POST', keepalive: true, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(rec) }).catch(function () { });
       } catch (e) { }
@@ -82,6 +97,7 @@
   function track(kind, id, name, x) {
     if (['visit', 'view', 'share', 'order', 'contact'].indexOf(kind) < 0) return;
     if (kind === 'view') { if (seen[id]) return; seen[id] = 1 }
+    else if (kind !== 'visit') { var dk = kind + '|' + (id || ''), now = Date.now(); if (last[dk] && now - last[dk] < 4000) return; last[dk] = now } /* ضغطة واحدة = حدث واحد */
     x = x || {};
     var rec = { site: SID, kind: kind, product: id ? String(id).slice(0, 80) : null, pname: name ? String(name).slice(0, 160) : null, vid: vid, ref: x.ref ? String(x.ref).slice(0, 60) : null, lang: lang(), dev: dev };
     if (+x.qty > 0) rec.qty = Math.round(+x.qty);
@@ -100,9 +116,10 @@
     if (window.__ownHooks) { if (!hasText || /^tel:/.test(h)) track('contact', null, null, { ref: /^tel:/.test(h) ? 'tel' : 'wa' }); return }
     if (hasText) track('order', c.id || null, c.name || null); else track('contact', null, null, { ref: /^tel:/.test(h) ? 'tel' : 'wa' });
   }, true);
-  if (!window.__ownHooks && navigator.share) {
+  /* مواقع HTML فقط: قوالب الاستوديو تسجّل المشاركة بنفسها، فلا نعدّها مرتين (يُفحص وقت الضغط لأن هذا الملف يُحمَّل قبل الموقع) */
+  if (navigator.share) {
     var ns = navigator.share.bind(navigator);
-    try { navigator.share = function (d) { var c = window.__ownCur || {}; track('share', c.id || null, c.name || (d && d.title) || null); return ns(d) } } catch (e) { }
+    try { navigator.share = function (d) { if (!window.__ownHooks) { var c = window.__ownCur || {}; track('share', c.id || null, c.name || (d && d.title) || null) } return ns(d) } } catch (e) { }
   }
   function wrapPop() {
     if (typeof window.openPop !== 'function' || window.openPop.__own) return;
@@ -127,6 +144,9 @@
     if (/google\./.test(r)) return 'google';
     return r.replace(/^www\./, '').slice(0, 40);
   }
-  var today = new Date().toISOString().slice(0, 10);
-  if (ls.get(K_DAY) !== today) { ls.set(K_DAY, today); track('visit', null, null, { ref: src() }) }
+  /* زيارة = فتح الموقع بعد غياب 30 دقيقة أو أكثر (أو في يوم جديد). الجهاز نفسه يبقى زائراً واحداً مهما زار */
+  var lastK = 'own_last_' + SID, nowT = Date.now(), lastT = +(ls.get(lastK) || ck(lastK) || 0), d0 = new Date(), dl = new Date(lastT);
+  var touch = function () { var n = String(Date.now()); ls.set(lastK, n); setCk(lastK, n, 2) };
+  if (!lastT || nowT - lastT > 30 * 60000 || dl.toDateString() !== d0.toDateString()) hints.then(function () { track('visit', null, null, { ref: src() }) });
+  touch(); ['click', 'scroll', 'keydown'].forEach(function (ev) { var tm = 0; addEventListener(ev, function () { if (Date.now() - tm > 60000) { tm = Date.now(); touch() } }, { passive: true, capture: true }) });
 })();

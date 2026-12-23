@@ -123,8 +123,9 @@ function saveSettings(d) {
 }
 
 /* ===== الواجهة ===== */
+var BIO = O.tpl === 'bio', LB = BIO ? { view: 'فتح الأمثلة', viewS: 'مرة لكل مثال في كل زيارة', order: 'طلبات الخدمة', orderS: 'ضغطات واتساب برسالة', prod: 'الأمثلة', prodS: 'أي مثال يُفتح أكثر.' } : { view: 'مشاهدات المنتجات', viewS: 'مرة لكل منتج في كل زيارة', order: 'الطلبات', orderS: 'ضغطات إرسال الطلب', prod: 'المنتجات', prodS: 'أي منتج يُشاهَد ويُشارَك ويُطلب أكثر.' };
 var PR = O.price || null, secs = (O.sections || []).filter(function (s) { var m = (O.secs || {})[s.id]; return m === 'pick' || m === 'addon' });
-var TABS = [['stats', 'الإحصائيات']].concat(PR && PR.on ? [['price', 'الأسعار']] : []).concat(secs.length ? [['secs', 'الأقسام']] : []);
+var TABS = [['stats', 'الإحصائيات']].concat(PR && PR.on ? [['price', 'الأسعار']] : []);
 var tab = 'stats', range = 7, settings = null, showAll = false;
 function shell(body) {
   app.innerHTML = (LIVE ? '' : '<div class="note">وضع تجربة: الأرقام هنا من هذا الجهاز فقط. بعد ربط قاعدة البيانات تظهر زيارات كل الزوار، ويُطلب الدخول بحساب المالك.</div>') +
@@ -158,16 +159,19 @@ function stats() {
   events(sinceIso(range)).then(draw).catch(function (e) { if (e.message === 'login') return loginView('انتهت الجلسة، ادخل مرة أخرى.'); $('#st').innerHTML = '<p class="empty">تعذّر تحميل البيانات. تأكد من الاتصال ثم حدّث الصفحة.</p>' });
 }
 function draw(ev) {
-  var V = {}, vis = 0, P = {}, by = { view: 0, share: 0, order: 0, contact: 0 }, amt = 0, src = {}, dev = { m: 0, d: 0 }, days = {};
+  var V = {}, vis = 0, P = {}, by = { view: 0, share: 0, order: 0, contact: 0 }, amt = 0, src = {}, dev = {}, days = {}, VD = {}, VT = {}, VN = {}, nV = 0;
   ev.forEach(function (e) {
     var dk = dayKey(e.created_at); days[dk] = days[dk] || { v: {}, o: 0 };
-    if (e.kind === 'visit') { vis++; V[e.vid] = 1; days[dk].v[e.vid] = 1; var s = e.ref || 'direct'; src[s] = (src[s] || 0) + 1; dev[e.dev === 'd' ? 'd' : 'm']++; return }
+    if (e.kind === 'visit') { vis++; V[e.vid] = 1; days[dk].v[e.vid] = 1; var s = e.ref || 'direct'; src[s] = (src[s] || 0) + 1; VT[e.vid] = devName(e.dev); if (!VN[e.vid]) VN[e.vid] = ++nV;
+      var x = (VD[dk] = VD[dk] || {})[e.vid] = VD[dk][e.vid] || { n: 0, a: e.created_at, b: e.created_at }; x.n++; if (e.created_at < x.a) x.a = e.created_at; if (e.created_at > x.b) x.b = e.created_at; return }
     if (by[e.kind] != null) by[e.kind]++;
     if (e.kind === 'order') { days[dk].o++; amt += +e.amount || 0 }
     if (!e.product || e.kind === 'contact') return;
     var p = P[e.product] = P[e.product] || { id: e.product, name: e.pname, view: 0, share: 0, order: 0, qty: 0, amount: 0, link: 0 };
     if (e.pname) p.name = e.pname; p[e.kind]++; if (e.kind === 'order') { p.qty += +e.qty || 1; p.amount += +e.amount || 0 } if (e.kind === 'view' && e.ref === 'link') p.link++;
   });
+  Object.keys(VT).forEach(function (v) { dev[VT[v]] = (dev[VT[v]] || 0) + 1 });
+  var ret = Object.keys(V).filter(function (v) { return Object.keys(VD).filter(function (d) { return VD[d][v] }).length > 1 }), RT = {}; ret.forEach(function (v) { RT[v] = 1 });
   var nv = Object.keys(V).length, list = Object.keys(P).map(function (k) { return P[k] });
   (O.products || []).forEach(function (x) { if (!P[x.id]) list.push({ id: x.id, name: nm(x.name), view: 0, share: 0, order: 0, qty: 0, amount: 0, link: 0 }) });
   list.sort(function (a, b) { return b.order - a.order || b.view - a.view || b.share - a.share });
@@ -177,17 +181,29 @@ function draw(ev) {
   var tc = function (ic, l, x, k, u) { return '<div class="topc"><i>' + ic + '</i><div><span>' + l + '</span><b>' + (x ? esc(pName(x.id, x.name)) : '—') + '</b><small>' + (x ? fmt(x[k]) + ' ' + u : 'لا بيانات بعد') + '</small></div></div>' };
   var mx = Math.max.apply(null, list.map(function (p) { return p.view }).concat([1]));
   var h = '<div class="upd"><span>آخر تحديث ' + new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + '</span><button id="rf">تحديث</button></div>' +
-    '<div class="kpis">' + kp('الزوار', fmt(nv), fmt(vis) + ' زيارة', 1) + kp('مشاهدات المنتجات', fmt(by.view)) + kp('المشاركات', fmt(by.share)) + kp('الطلبات', fmt(by.order), amt ? '≈ ₪' + fmt(amt) : '') + kp('تواصل واتساب', fmt(by.contact)) + '</div>' +
+    '<div class="kpis">' + kp('الزوار', fmt(nv), 'أجهزة مختلفة · ' + fmt(vis) + ' زيارة' + (ret.length ? ' · ' + fmt(ret.length) + ' عائد' : ''), 1) + kp(LB.view, fmt(by.view), LB.viewS) + kp('المشاركات', fmt(by.share), 'ضغطات زر المشاركة') + kp(LB.order, fmt(by.order), LB.orderS + (amt ? ' · ≈ ₪' + fmt(amt) : '')) + kp('تواصل واتساب', fmt(by.contact), 'ضغطات أرقام واتساب') + '</div>' +
     '<div class="tops">' + tc('★', 'الأكثر طلباً', bo, 'order', 'طلب') + tc('↗', 'الأكثر انتشاراً', bs, 'share', 'مشاركة') + tc('◉', 'الأكثر مشاهدة', bv, 'view', 'مشاهدة') + '</div>' +
-    '<section class="card"><h2>الزوار يومياً</h2><p class="s">عدد الزوار في كل يوم، والنقاط عدد الطلبات.</p>' + chart(days) + '</section>' +
-    '<section class="card"><h2>المنتجات</h2><p class="s">أي منتج يُشاهَد ويُشارَك ويُطلب أكثر.</p>' + (list.length ? '<div class="tscroll"><table><tr><th>المنتج</th><th>مشاهدة</th><th>مشاركة</th><th>طلب</th><th>نسبة الطلب</th></tr>' +
+    '<section class="card"><h2>الزوار يومياً</h2><p class="s">عدد الأجهزة التي فتحت الموقع في كل يوم، والنقاط عدد الطلبات. الجهاز نفسه يُحسب مرة واحدة في اليوم.</p>' + chart(days) + '</section>' +
+    '<section class="card"><h2>' + LB.prod + '</h2><p class="s">' + LB.prodS + '</p>' + (list.length ? '<div class="tscroll"><table><tr><th>المنتج</th><th>مشاهدة</th><th>مشاركة</th><th>طلب</th><th>نسبة الطلب</th></tr>' +
       list.slice(0, showAll ? list.length : 12).map(function (p) { return '<tr><td class="pn"><b>' + esc(pName(p.id, p.name)) + '</b><div class="bar"><i style="width:' + Math.round(p.view / mx * 100) + '%"></i></div></td><td class="n">' + fmt(p.view) + (p.link ? ' <small style="color:var(--mut)">(' + fmt(p.link) + ' من روابط)</small>' : '') + '</td><td class="n">' + fmt(p.share) + '</td><td class="n">' + fmt(p.order) + (p.qty > p.order ? ' <small style="color:var(--mut)">(' + fmt(p.qty) + ' قطعة)</small>' : '') + '</td><td class="n">' + (p.view ? Math.round(p.order / p.view * 100) + '%' : '—') + '</td></tr>' }).join('') + '</table></div>' + (list.length > 12 ? '<button class="more" id="all">' + (showAll ? 'عرض أقل' : 'عرض كل المنتجات (' + list.length + ')') + '</button>' : '') : '<p class="empty">لا توجد بيانات منتجات في هذه الفترة.</p>') + '</section>' +
     '<div class="tops" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><section class="card" style="margin:0"><h2>من أين جاء الزوار</h2><div class="rows">' + rowsOf(src, function (k) { return SRC[k] || k }) + '</div></section>' +
-    '<section class="card" style="margin:0"><h2>الأجهزة</h2><div class="rows">' + rowsOf({ 'جوال': dev.m, 'كمبيوتر': dev.d }) + '</div></section></div>' +
+    '<section class="card" style="margin:0"><h2>الأجهزة</h2><p class="s">نوع الجهاز كما يذكره المتصفح، وكل جهاز يُحسب مرة.</p><div class="rows">' + rowsOf(dev) + '</div></section></div>' + devDays(VD, VT, VN, RT) +
     (LIVE ? '' : '<section class="card"><h2>بيانات التجربة</h2><p class="s">لعرض اللوحة على العميل: أضيفي أرقاماً تجريبية لآخر 30 يوماً، ثم امسحيها قبل التسليم.</p><div class="demo"><button class="btn ghost" id="dmo">إضافة بيانات تجريبية</button><button class="btn ghost" id="dclr">مسح بيانات التجربة</button></div></section>');
   $('#st').innerHTML = h;
-  $('#rf').onclick = stats; if ($('#all')) $('#all').onclick = function () { showAll = !showAll; draw(ev) };
-  if ($('#dmo')) { $('#dmo').onclick = function () { demoFill(); stats(); toast('أُضيفت بيانات تجريبية') }; $('#dclr').onclick = function () { ls.del('own-ev-' + SID); ls.del('own-day-' + SID); stats(); toast('مُسحت بيانات التجربة') } }
+  $('#rf').onclick = stats; if ($('#alld')) $('#alld').onclick = function () { showDev = !showDev; draw(ev) }; if ($('#all')) $('#all').onclick = function () { showAll = !showAll; draw(ev) };
+  if ($('#dmo')) { $('#dmo').onclick = function () { demoFill(); stats(); toast('أُضيفت بيانات تجريبية') }; $('#dclr').onclick = function () { ls.del('own-ev-' + SID); ls.del('own-day-' + SID); ls.del('own_last_' + SID); document.cookie = 'own_last_' + SID + '=; max-age=0; path=/'; stats(); toast('مُسحت بيانات التجربة') } }
+}
+function devName(d) { d = String(d || ''); var p = d.split('|'); return p[1] || (p[0] === 'd' ? 'كمبيوتر' : 'جوال') }
+var showDev = false;
+function devDays(VD, VT, VN, RT) {
+  var ds = Object.keys(VD).sort().reverse(), rows = [];
+  ds.forEach(function (d) { Object.keys(VD[d]).sort(function (a, b) { return VD[d][b].n - VD[d][a].n }).forEach(function (v) { rows.push([d, v, VD[d][v]]) }) });
+  if (!rows.length) return '';
+  var tm = function (s) { return new Date(s).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) }, dn = function (d) { var p = d.split('-'); return +p[2] + '/' + +p[1] };
+  var lim = showDev ? rows.length : 25, last = '';
+  return '<section class="card"><h2>زيارات كل جهاز يومياً</h2><p class="s">كل سطر جهاز واحد في يوم واحد، بلا أي بيانات شخصية. الزيارة = فتح الموقع بعد غياب نصف ساعة أو أكثر. «عائد» = زار في أكثر من يوم.</p><div class="tscroll"><table><tr><th>اليوم</th><th>الجهاز</th><th>الزيارات</th><th>الوقت</th></tr>' +
+    rows.slice(0, lim).map(function (r) { var nd = r[0] !== last; last = r[0]; return '<tr><td class="n">' + (nd ? dn(r[0]) : '') + '</td><td><b>جهاز ' + VN[r[1]] + '</b> <small style="color:var(--mut)">' + esc(VT[r[1]] || '') + '</small>' + (RT[r[1]] ? ' <span class="tag g">عائد</span>' : '') + '</td><td class="n">' + r[2].n + '</td><td class="n" style="font-weight:400;color:var(--mut)">' + (r[2].n > 1 ? tm(r[2].a) + ' – ' + tm(r[2].b) : tm(r[2].a)) + '</td></tr>' }).join('') + '</table></div>' +
+    (rows.length > 25 ? '<button class="more" id="alld">' + (showDev ? 'عرض أقل' : 'عرض الكل (' + rows.length + ')') + '</button>' : '') + '</section>';
 }
 function rowsOf(o, lab) { var ks = Object.keys(o).filter(function (k) { return o[k] > 0 }).sort(function (a, b) { return o[b] - o[a] }), t = ks.reduce(function (a, k) { return a + o[k] }, 0);
   if (!t) return '<p class="empty">لا بيانات بعد</p>';
@@ -209,7 +225,8 @@ function demoFill() {
   if (!ps.length) ps = [{ id: 'item:demo', name: 'منتج' }];
   for (var d = 29; d >= 0; d--) { var n = 6 + Math.round(Math.random() * 18 + (29 - d) * .5);
     for (var i = 0; i < n; i++) { var t = new Date(); t.setDate(t.getDate() - d); t.setHours(9 + Math.floor(Math.random() * 13), Math.floor(Math.random() * 60)); var iso = t.toISOString(), v = 'demo' + d + '-' + i;
-      a.push({ site: SID, kind: 'visit', vid: v, ref: refs[Math.floor(Math.random() * refs.length)], dev: Math.random() < .85 ? 'm' : 'd', created_at: iso });
+      var DT = ['m|iPhone', 'm|iPhone', 'm|Samsung', 'm|Samsung', 'm|Xiaomi', 'm|Android', 'm|iPad', 'd|Windows', 'd|Mac'], vv = Math.random() < .3 ? 'demo-r' + (i % 8) : v, dv = DT[(vv.length + i) % DT.length];
+      for (var q = 0, nq = Math.random() < .2 ? 2 + Math.floor(Math.random() * 2) : 1; q < nq; q++) { var tq = new Date(t.getTime() + q * 3600000); a.push({ site: SID, kind: 'visit', vid: vv, ref: refs[Math.floor(Math.random() * refs.length)], dev: dv, created_at: tq.toISOString() }) }
       ps.forEach(function (p, k) { var w = 1 / (k + 1.3); if (Math.random() < .55 * w + .1) { a.push({ site: SID, kind: 'view', product: p.id, pname: nm(p.name), vid: v, created_at: iso });
         if (Math.random() < .12) a.push({ site: SID, kind: 'share', product: p.id, pname: nm(p.name), vid: v, created_at: iso });
         if (Math.random() < .07 * w + .02) a.push({ site: SID, kind: 'order', product: p.id, pname: nm(p.name), vid: v, qty: 1 + Math.floor(Math.random() * 2), created_at: iso }) } });
