@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1e6d4">
+<title>مجوهرات اسحاق | issac Jewelry</title>
+<!-- معاينة الرابط عند مشاركته (واتساب/فيسبوك): بعد الرفع اكتبي عنوان الموقع الكامل بدل assets/... مثل https://younis.netlify.app/assets/img/welcome.jpg -->
+<meta name="description" content="مجوهرات اسحاق — جهّزي مهرك حسب ميزانيتك">
+<meta property="og:type" content="website">
+<meta property="og:title" content="مجوهرات اسحاق | issac Jewelry">
+<meta property="og:description" content="جهّزي مهرك حسب ميزانيتك · أطقم وسناسل وخواتم ذهب">
+<meta property="og:image" content="assets/img/welcome.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/cairo-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/cairo-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page" id="page">
+
+<header class="top">
+  <button class="sq" id="lang" type="button" aria-label="Language">EN</button>
+  <img class="logo" id="logo" alt="" width="110" height="110">
+  <button class="sq" id="theme" type="button" aria-label="Dark mode"><i data-ic="moon"></i></button>
+  <h1 id="brand"></h1>
+  <div class="latin" id="brandLatin"></div>
+</header>
+
+<!-- ترتيب العناصر يتبع اتجاه اللغة: في العربي العدسة يميناً وزر البحث والفلتر يساراً -->
+<form class="search" id="sform" role="search" onsubmit="return false">
+  <label class="sbox">
+    <span class="sic"><i data-ic="search"></i></span>
+    <input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="بحث">
+    <button class="spill" type="submit" id="sgo" data-i="search">بحث</button>
+  </label>
+  <button class="filt" id="openFilter" type="button" aria-label="فلتر"><i data-ic="filter"></i></button>
+</form>
+
+<section class="hero" id="hero">
+  <img id="heroImg" alt="">
+  <div class="htxt">
+    <h2 data-i="heroT">تفاصيل الجمال</h2>
+    <p data-i="heroS">اكتشف تشكيلتنا من المجوهرات الذهبية</p>
+    <button class="gbtn sm" id="heroBtn" type="button"><span data-i="heroB">اكتشف الموديلات</span><i data-ic="chev"></i></button>
+  </div>
+</section>
+
+<div class="quick" id="quick">
+  <button type="button" class="qb" data-q="wa" aria-label="WhatsApp"><i data-ic="wa"></i></button>
+  <button type="button" class="qb" data-q="hr" aria-label="ساعات العمل"><i data-ic="clock"></i></button>
+  <button type="button" class="qb" data-q="loc" aria-label="الموقع"><i data-ic="pin"></i></button>
+  <div class="qp" data-for="wa" id="qwa"></div>
+  <div class="qp" data-for="hr">
+    <div class="qhours">
+      <div class="qc"><div class="ql" data-i="wd">أيام العمل</div><div class="qv"><b id="d1"></b><i data-ic="swapv" class="sv"></i><b id="d2"></b></div></div>
+      <div class="qdiv"></div>
+      <div class="qc"><div class="ql" data-i="wh">ساعات العمل</div><div class="qv"><b id="h1"></b><i data-ic="swaph" class="sh"></i><b id="h2"></b></div></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec" id="catsT"><i data-ic="gems"></i><span data-i="cats">أقسام المجوهرات الفاخرة</span></h2>
+<div class="cats" id="cats"></div>
+<div class="res" id="res" hidden><span id="resT"></span><button type="button" id="resX" data-i="clear">مسح</button></div>
+<div class="rail" id="rail"></div>
+<div class="dots" id="dots"></div>
+<div class="bars" id="bars" hidden></div>
+
+<section class="gold">
+  <div class="gi">
+    <div class="gh"><i data-ic="trend"></i><span data-i="gi">مؤشر الذهب اليوم</span></div>
+    <div class="grow"><span class="gk" id="gk"></span><span class="gp">₪ <b id="gp"></b></span></div>
+    <div class="gch" id="gch"></div>
+    <div class="gfoot"><span class="upd"><i data-ic="clock"></i><span data-i="upd">آخر تحديث:</span> <span id="gt"></span></span>
+      <button class="gbtn xs" type="button" id="gdet"><span data-i="det">تفاصيل الأسعار</span><i data-ic="chev"></i></button></div>
+  </div>
+  <div class="gchart" aria-hidden="true">
+    <div class="gcap"><span data-i="g7">آخر 7 أيام</span><span class="ghl" id="ghl"></span></div>
+    <div class="gplot" id="gplot"></div>
+    <div class="gx" id="gx"></div>
+  </div>
+</section>
+
+<section class="promo" id="promo">
+  <img id="promoImg" alt="">
+  <div class="ptxt">
+    <h3 data-i="mahrT">جهّزي مهرك</h3>
+    <p data-i="mahrS">اختاري حسب ميزانيتك</p>
+    <button class="gbtn sm" type="button" id="promoBtn" data-i="start">ابدئي الآن</button>
+  </div>
+</section>
+
+<h2 class="sec"><i data-ic="bust"></i><span data-i="wed">أحدث أمهر العرسان</span></h2>
+<div class="wed" id="wed"></div>
+
+<footer><b id="foot"></b><span id="year"></span></footer>
+</div>
+
+<!-- ===== إعلان الدخول الأول ===== -->
+<div class="ov" id="welcome" role="dialog" aria-modal="true">
+  <div class="wbox">
+    <button class="x" type="button" data-close aria-label="إغلاق"><i data-ic="x"></i></button>
+    <img id="welImg" alt="">
+    <div class="wtxt">
+      <h3 data-i="welT">جهّزي مهرك على مهلك</h3>
+      <p data-i="welS">اختاري قطعك حسب ميزانيتك وأرسليها لنا</p>
+      <button class="gbtn big" type="button" id="welGo" data-i="mahrT">جهّزي مهرك</button>
+      <button class="later" type="button" data-close data-i="later">لاحقاً</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== صورة المحل ===== -->
+<div class="ov" id="store" role="dialog" aria-modal="true">
+  <div class="sbox2">
+    <button class="x" type="button" data-close aria-label="إغلاق"><i data-ic="x"></i></button>
+    <img id="storeImg" alt="">
+    <div class="smedia" id="storeMedia"></div>
+    <a class="addr" id="addr" target="_blank" rel="noopener"></a>
+  </div>
+</div>
+
+<!-- ===== نافذة المنتج / الإطلالة ===== -->
+<div class="ov dark" id="pop" role="dialog" aria-modal="true">
+  <div class="pbox" id="pbox">
+    <button class="x" type="button" data-close aria-label="إغلاق"><i data-ic="x"></i></button>
+    <div class="pthumbs" id="pthumbs"></div>
+    <!-- عرض الإطلالة -->
+    <div class="look" id="look">
+      <img id="lookImg" alt="">
+      <div class="lhots" id="lhots"></div>
+      <div class="focus" id="focus"><i></i><i></i><i></i><i></i>
+        <button type="button" class="fbtn fo" id="fOpen" aria-label="عرض صور القطعة"><i data-ic="expand"></i></button>
+        <button type="button" class="fbtn fx" id="fClose" aria-label="إغلاق التركيز"><i data-ic="x"></i></button></div>
+      <div class="lstars" id="lstars"></div>
+      <div class="ltitle" id="ltitle"></div>
+      <div class="lspec" id="lspec"></div>
+    </div>
+    <!-- عرض القطعة -->
+    <div class="item" id="item">
+      <div class="istage">
+        <div class="islide" id="islide"></div>
+        <div class="lstars istars" id="istars"></div>
+        <button class="arr prev" type="button" id="iprev" aria-label="السابق"><i data-ic="chev"></i></button>
+        <button class="arr next" type="button" id="inext" aria-label="التالي"><i data-ic="chev"></i></button>
+      </div>
+      <div class="iinfo">
+        <h3 id="iname"></h3>
+        <div class="tri"></div>
+        <div class="specs" id="ispec"></div>
+        <div class="iact">
+          <button class="circ" type="button" id="ishare" aria-label="مشاركة"><i data-ic="share"></i></button>
+          <a class="gbtn" id="iwa" target="_blank" rel="noopener"><i data-ic="wa"></i><span data-i="order">اطلب الآن عبر الواتساب</span></a>
+        </div>
+        <div class="idots" id="idots"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== صورة من أمهر العرسان ===== -->
+<div class="ov" id="lb" role="dialog" aria-modal="true">
+  <div class="lbox">
+    <button class="x" type="button" data-close aria-label="إغلاق"><i data-ic="x"></i></button>
+    <img id="lbImg" alt="">
+    <a class="gbtn" id="lbWa" target="_blank" rel="noopener"><i data-ic="wa"></i><span data-i="order">اطلب الآن عبر الواتساب</span></a>
+    <button class="obtn" type="button" id="lbShare"><span data-i="share">مشاركة</span><i data-ic="share"></i></button>
+  </div>
+</div>
+
+<!-- ===== فلتر البحث ===== -->
+<div class="sheet" id="filter" role="dialog" aria-modal="true">
+  <div class="shin">
+    <div class="shhead">
+      <button class="reset" type="button" id="fReset"><i data-ic="refresh"></i><span data-i="reset">إعادة ضبط</span></button>
+      <img class="mlogo" alt="" data-logo>
+      <button class="x" type="button" data-close aria-label="إغلاق"><i data-ic="x"></i></button>
+    </div>
+    <h2 class="shtitle" data-i="filterT">فلتر المجوهرات</h2>
+    <div class="fbody" id="fbody"></div>
+    <button class="gbtn big wide" type="button" id="fGo"></button>
+  </div>
+</div>
+
+<!-- ===== نتائج البحث (شاشة مستقلة بتصميم شاشة الأطقم) ===== -->
+<div class="sheet" id="results" role="dialog" aria-modal="true">
+  <div class="shin">
+    <div class="shhead">
+      <button class="x back" type="button" data-close aria-label="رجوع"><i data-ic="arrow"></i></button>
+      <img class="mlogo" alt="" data-logo>
+      <span></span>
+    </div>
+    <div class="rtag"><i data-ic="search"></i><span data-i="results">نتائج البحث</span></div>
+    <h2 class="mt" id="rTitle"></h2>
+    <p class="ms" id="rSub"></p>
+    <form class="search rsearch" onsubmit="return false">
+      <label class="sbox">
+        <span class="sic"><i data-ic="search"></i></span>
+        <input id="rq" type="search" autocomplete="off" enterkeyhint="search" aria-label="بحث">
+        <button class="spill" type="submit" id="rgo" data-i="search">بحث</button>
+      </label>
+      <button class="filt" id="rFilter" type="button" aria-label="فلتر"><i data-ic="filter"></i></button>
+    </form>
+    <div class="rchips" id="rChips"></div>
+    <div class="grid2" id="rGrid"></div>
+  </div>
+</div>
+
+<!-- ===== جهّزي مهرك ===== -->
+<div class="sheet" id="mahr" role="dialog" aria-modal="true">
+  <div class="shin">
+    <div class="shhead">
+      <button class="x back" type="button" id="mBack" aria-label="رجوع"><i data-ic="arrow"></i></button>
+      <img class="mlogo" alt="" data-logo>
+      <span></span>
+    </div>
+    <div class="mlabel" data-i="mahrT">جهّزي مهرك</div>
+    <div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
+    <div id="mstep"></div>
+  </div>
+  <div class="mfoot" id="mfoot"></div>
+</div>
+
+<!-- ===== تفاصيل القطعة (المعالج) ===== -->
+<div class="ov" id="det" role="dialog" aria-modal="true">
+  <div class="dbox">
+    <div class="dhead"><h3 data-i="pieceT">تفاصيل القطعة</h3><button class="x" type="button" data-close aria-label="إغلاق"><i data-ic="x"></i></button></div>
+    <div class="dimg"><div class="islide" id="dslide"></div><span class="chk" id="dchk"><i data-ic="check"></i></span>
+      <button class="arr prev" type="button" id="dprev"><i data-ic="chev"></i></button><button class="arr next" type="button" id="dnext"><i data-ic="chev"></i></button>
+      <div class="wopts" id="wopts"></div></div>
+    <div class="idots light" id="ddots"></div>
+    <div class="drow"><h4 id="dname"></h4><button class="wchip" type="button" id="dw" aria-haspopup="true"><span id="dwv"></span><i data-ic="chev"></i></button></div>
+    <div class="dspec"><div><span data-i="karatGold">ذهب عيار</span><b id="dk"></b></div><div><span data-i="priceS">السعر₪</span><b id="dp"></b></div></div>
+    <button class="gbtn big wide" type="button" id="dgo"></button>
+    <div class="iact dwa" id="dbrowse"><button class="circ" type="button" id="dshare" aria-label="مشاركة"><i data-ic="share"></i></button><a class="gbtn" id="dwa" target="_blank" rel="noopener"><i data-ic="wa"></i><span data-i="order">اطلب الآن عبر الواتساب</span></a></div>
+  </div>
+</div>
+
+<!-- ===== تجاوز الميزانية ===== -->
+<div class="ov" id="over" role="dialog" aria-modal="true">
+  <div class="obox">
+    <div class="dhead"><h3 data-i="overT">تجاوز الميزانية</h3><button class="x" type="button" data-close aria-label="إغلاق"><i data-ic="x"></i></button></div>
+    <div class="owarn" id="owarn"></div>
+    <p id="overS">لم نُغيّر اختياراتك. يمكنك مراجعة بديل أخف أو تعديل الميزانية.</p>
+    <button class="gbtn wide" type="button" id="oSetOnly" hidden></button>
+    <button class="obtn wide" type="button" id="oFit" hidden></button>
+    <button class="obtn wide" type="button" id="oApart" hidden></button>
+    <button class="gbtn wide" type="button" id="oSwap" data-i="overSwap">بدّلي صنف بأخف</button>
+    <button class="obtn wide" type="button" id="oEdit">عدّلي الميزانية</button>
+    <button class="obtn wide" type="button" data-close data-i="cancel">إلغاء</button>
+  </div>
+</div>
+
+<!-- ===== المشاركة ===== -->
+<div class="ov" id="shs" role="dialog" aria-modal="true">
+  <div class="obox">
+    <div class="dhead"><h3 id="shT"></h3><button class="x" type="button" data-close aria-label="إغلاق"><i data-ic="x"></i></button></div>
+    <img class="shimg" id="shImg" alt="">
+    <div class="shbody" id="shBody"></div>
+    <p class="shnote" id="shNote"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="sections.js"></script>
+</body>
+</html>
