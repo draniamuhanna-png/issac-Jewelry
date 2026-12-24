@@ -66,12 +66,12 @@ window.SITE = {
     }
   },
   "gold": {
-    "price": 340,
-    "change": "+1.2%",
+    "price": 339,
+    "change": "+0.9%",
     "karat": 21,
     "updated": {
-      "ar": "11:44 ص",
-      "en": "11:44 AM"
+      "ar": "1:36 م",
+      "en": "1:36 PM"
     },
     "detailsUrl": "https://goldprice.org/ar",
     "history": [
@@ -82,14 +82,14 @@ window.SITE = {
       341,
       337,
       336,
-      340
+      339
     ],
     "sync": true,
     "histDay": "2026-12-24",
     "lastSync": {
-      "at": 1798105476746,
+      "at": 1798112189962,
       "src": "gold-api.com",
-      "oz": 12073.128621953889
+      "oz": 12048.502630124565
     }
   },
   "welcome": {

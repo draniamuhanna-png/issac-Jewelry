@@ -23,7 +23,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 .card h2{margin:0 0 4px;font-size:17px;font-weight:800}.card .s{margin:0 0 12px;color:var(--mut);font-size:13px}
 .note{background:#fff8e6;border:1px solid #f0dca8;color:#6b5420;border-radius:14px;padding:10px 14px;font-size:13px;margin-bottom:14px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.chips button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:700;font-size:13px}.chips button.on{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.chips button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;font-weight:700;font-size:13px}.chips button.on{background:var(--gold);border-color:var(--gold);color:var(--dark)}.chips.pf{margin:0 0 10px}.chips.pf small{opacity:.7;font-weight:700}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.kpi span{display:block;color:var(--mut);font-size:12px;font-weight:700}.kpi b{display:block;font-size:26px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}.kpi small{color:var(--mut);font-size:11px}
 .kpi.hi{background:var(--dark);color:#fff;border-color:var(--dark)}.kpi.hi span,.kpi.hi small{color:#ffffffb0}
@@ -35,7 +35,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:start;color:var(--mut);font-size:12px;font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.n{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.pn{min-width:150px}.pn b{display:block;font-weight:700}.more{display:block;margin:10px auto 0;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 16px;font-weight:700;font-size:13px}.bar{height:5px;border-radius:3px;background:#efe7d6;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
 .tscroll{overflow-x:auto}
-.rows .r{display:flex;align-items:center;gap:10px;padding:7px 0}.rows .r span{width:110px;flex:none;font-size:13px;font-weight:700}.rows .r .bar{flex:1;height:9px;margin:0}.rows .r b{width:48px;text-align:end;font-size:13px}
+.rows .r{display:flex;align-items:center;gap:10px;padding:7px 0}.rows .r span{width:110px;flex:none;font-size:13px;font-weight:700}.rows .r .bar{flex:1;height:9px;margin:0}.rows .r b{min-width:48px;text-align:end;font-size:13px;white-space:nowrap}
 .empty{color:var(--mut);text-align:center;padding:24px 10px;font-size:14px}
 .f{display:block;margin-bottom:12px}.f span{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
 .f input[type=number],.f input[type=text],.f input[type=email],.f input[type=password]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-size:16px}
@@ -156,10 +156,10 @@ function saveSettings(d) {
 }
 
 /* ===== الواجهة ===== */
-var BIO = O.tpl === 'bio', LB = BIO ? { view: 'فتح الأمثلة', viewS: 'مرة لكل مثال في كل زيارة', order: 'طلبات الخدمة', orderS: 'ضغطات واتساب برسالة', prod: 'الأمثلة', prodS: 'أي مثال يُفتح أكثر.' } : { view: 'مشاهدات المنتجات', viewS: 'مرة لكل منتج في كل زيارة', order: 'الطلبات', orderS: 'ضغطات إرسال الطلب', prod: 'المنتجات', prodS: 'أي منتج يُشاهَد ويُشارَك ويُطلب أكثر.' };
+var BIO = O.tpl === 'bio', HTMLS = O.tpl === 'html', LB = HTMLS ? { view: 'فتح الصفحات', viewS: 'مرة لكل صفحة في كل زيارة', order: 'طلبات ونماذج', orderS: 'نماذج مرسلة ورسائل واتساب', prod: 'الصفحات', prodS: 'أي صفحة أو خدمة تُفتح أكثر، وما يُرسل منها. اضغطي الاسم لمعاينة الصفحة (لا تُحسب زيارة).' } : BIO ? { view: 'فتح الأمثلة', viewS: 'مرة لكل مثال في كل زيارة', order: 'طلبات الخدمة', orderS: 'ضغطات واتساب برسالة', prod: 'الأمثلة', prodS: 'أي مثال يُفتح أكثر.' } : { view: 'مشاهدات المنتجات', viewS: 'مرة لكل منتج في كل زيارة', order: 'الطلبات', orderS: 'ضغطات إرسال الطلب', prod: 'المنتجات', prodS: 'أي منتج يُشاهَد ويُشارَك ويُطلب أكثر.' };
 var PR = O.price || null, secs = (O.sections || []).filter(function (s) { var m = (O.secs || {})[s.id]; return m === 'pick' || m === 'addon' });
 var TABS = [['stats', 'الإحصائيات']].concat(PR && PR.on ? [['price', 'الأسعار']] : []);
-var tab = 'stats', range = 7, settings = null, showAll = false;
+var tab = 'stats', range = 7, settings = null, showAll = false, PF = 'all';
 function shell(body) {
   app.innerHTML = (LIVE ? '' : '<div class="note">وضع تجربة: الأرقام هنا من هذا الجهاز فقط. بعد ربط قاعدة البيانات تظهر زيارات كل الزوار، ويُطلب الدخول بحساب المالك.</div>') +
     (TABS.length > 1 ? '<nav class="tabs">' + TABS.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>' }).join('') + '</nav>' : '') + body +
@@ -190,46 +190,75 @@ var PIN = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="c
 /* الموقع التقريبي: من المنطقة الزمنية لجهاز الزائر (غزة/الضفة) ومن الدولة التي يعرفها الخادم. ليس عنواناً دقيقاً */
 var RGN = null; try { RGN = new Intl.DisplayNames(['ar'], { type: 'region' }) } catch (e) { }
 var CNT = { PS: 'فلسطين', IL: 'الداخل المحتل', EG: 'مصر', JO: 'الأردن', SA: 'السعودية', AE: 'الإمارات', KW: 'الكويت', QA: 'قطر', TR: 'تركيا', US: 'أمريكا', GB: 'بريطانيا', DE: 'ألمانيا' };
+/* v48: المنطقة الزمنية لا تحدد الضفة الغربية أبداً: ويندوز يستخدم منطقة زمنية واحدة لكل فلسطين (Asia/Hebron) حتى في غزة.
+   لذلك: Asia/Gaza = «فلسطين / قطاع غزة»، وAsia/Hebron أو القدس = «فلسطين» فقط. وإن اختار الجهاز منطقته مع طلب، تصير هي موقعه في كل مكان */
+var OUTA = function (a) { return /خارج|outside/i.test(String(a || '')) };
+/* v50: الدولة: المنطقة الزمنية لجهاز الزائر أولاً (لا يغيّرها VPN)، ثم الدولة التي يعرفها الخادم. غزة والخليل = فلسطين دائماً */
+var TZC = (function () { var m = {}; 'AD:Europe/Andorra|AE:Asia/Dubai|AF:Asia/Kabul|AG:America/Antigua|AI:America/Anguilla|AL:Europe/Tirane|AM:Asia/Yerevan|AO:Africa/Luanda|AQ:Antarctica/McMurdo,Antarctica/Casey,Antarctica/Davis,Antarctica/DumontDUrville,Antarctica/Mawson,Antarctica/Palmer,Antarctica/Rothera,Antarctica/Syowa,Antarctica/Troll,Antarctica/Vostok|AR:America/Argentina/Buenos_Aires,America/Argentina/Cordoba,America/Argentina/Salta,America/Argentina/Jujuy,America/Argentina/Tucuman,America/Argentina/Catamarca,America/Argentina/La_Rioja,America/Argentina/San_Juan,America/Argentina/Mendoza,America/Argentina/San_Luis,America/Argentina/Rio_Gallegos,America/Argentina/Ushuaia,America/Buenos_Aires|AS:Pacific/Pago_Pago|AT:Europe/Vienna|AU:Australia/Lord_Howe,Antarctica/Macquarie,Australia/Hobart,Australia/Melbourne,Australia/Sydney,Australia/Broken_Hill,Australia/Brisbane,Australia/Lindeman,Australia/Adelaide,Australia/Darwin,Australia/Perth,Australia/Eucla|AW:America/Aruba|AX:Europe/Mariehamn|AZ:Asia/Baku|BA:Europe/Sarajevo|BB:America/Barbados|BD:Asia/Dhaka,Asia/Dacca|BE:Europe/Brussels|BF:Africa/Ouagadougou|BG:Europe/Sofia|BH:Asia/Bahrain|BI:Africa/Bujumbura|BJ:Africa/Porto-Novo|BL:America/St_Barthelemy|BM:Atlantic/Bermuda|BN:Asia/Brunei|BO:America/La_Paz|BQ:America/Kralendijk|BR:America/Noronha,America/Belem,America/Fortaleza,America/Recife,America/Araguaina,America/Maceio,America/Bahia,America/Sao_Paulo,America/Campo_Grande,America/Cuiaba,America/Santarem,America/Porto_Velho,America/Boa_Vista,America/Manaus,America/Eirunepe,America/Rio_Branco|BS:America/Nassau|BT:Asia/Thimphu|BW:Africa/Gaborone|BY:Europe/Minsk|BZ:America/Belize|CA:America/St_Johns,America/Halifax,America/Glace_Bay,America/Moncton,America/Goose_Bay,America/Blanc-Sablon,America/Toronto,America/Iqaluit,America/Atikokan,America/Winnipeg,America/Resolute,America/Rankin_Inlet,America/Regina,America/Swift_Current,America/Edmonton,America/Cambridge_Bay,America/Inuvik,America/Vancouver,America/Creston,America/Dawson_Creek,America/Fort_Nelson,America/Whitehorse,America/Dawson,Canada/Eastern,Canada/Central,Canada/Mountain,Canada/Pacific,Canada/Atlantic,Canada/Newfoundland|CC:Indian/Cocos|CD:Africa/Kinshasa,Africa/Lubumbashi|CF:Africa/Bangui|CG:Africa/Brazzaville|CH:Europe/Zurich|CI:Africa/Abidjan|CK:Pacific/Rarotonga|CL:America/Santiago,America/Coyhaique,America/Punta_Arenas,Pacific/Easter|CM:Africa/Douala|CN:Asia/Shanghai,Asia/Urumqi,Asia/Chongqing,Asia/Harbin,PRC|CO:America/Bogota|CR:America/Costa_Rica|CU:America/Havana|CV:Atlantic/Cape_Verde|CW:America/Curacao|CX:Indian/Christmas|CY:Asia/Nicosia,Asia/Famagusta|CZ:Europe/Prague|DE:Europe/Berlin,Europe/Busingen|DJ:Africa/Djibouti|DK:Europe/Copenhagen|DM:America/Dominica|DO:America/Santo_Domingo|DZ:Africa/Algiers|EC:America/Guayaquil,Pacific/Galapagos|EE:Europe/Tallinn|EG:Africa/Cairo,Egypt|EH:Africa/El_Aaiun|ER:Africa/Asmara|ES:Europe/Madrid,Africa/Ceuta,Atlantic/Canary|ET:Africa/Addis_Ababa|FI:Europe/Helsinki|FJ:Pacific/Fiji|FK:Atlantic/Stanley|FM:Pacific/Chuuk,Pacific/Pohnpei,Pacific/Kosrae|FO:Atlantic/Faroe|FR:Europe/Paris|GA:Africa/Libreville|GB:Europe/London,GB|GD:America/Grenada|GE:Asia/Tbilisi|GF:America/Cayenne|GG:Europe/Guernsey|GH:Africa/Accra|GI:Europe/Gibraltar|GL:America/Nuuk,America/Danmarkshavn,America/Scoresbysund,America/Thule|GM:Africa/Banjul|GN:Africa/Conakry|GP:America/Guadeloupe|GQ:Africa/Malabo|GR:Europe/Athens|GS:Atlantic/South_Georgia|GT:America/Guatemala|GU:Pacific/Guam|GW:Africa/Bissau|GY:America/Guyana|HK:Asia/Hong_Kong|HN:America/Tegucigalpa|HR:Europe/Zagreb|HT:America/Port-au-Prince|HU:Europe/Budapest|ID:Asia/Jakarta,Asia/Pontianak,Asia/Makassar,Asia/Jayapura|IE:Europe/Dublin|IL:Asia/Jerusalem,Asia/Tel_Aviv|IM:Europe/Isle_of_Man|IN:Asia/Kolkata,Asia/Calcutta|IO:Indian/Chagos|IQ:Asia/Baghdad|IR:Asia/Tehran,Iran|IS:Atlantic/Reykjavik|IT:Europe/Rome|JE:Europe/Jersey|JM:America/Jamaica|JO:Asia/Amman|JP:Asia/Tokyo|KE:Africa/Nairobi|KG:Asia/Bishkek|KH:Asia/Phnom_Penh|KI:Pacific/Tarawa,Pacific/Kanton,Pacific/Kiritimati|KM:Indian/Comoro|KN:America/St_Kitts|KP:Asia/Pyongyang|KR:Asia/Seoul|KW:Asia/Kuwait|KY:America/Cayman|KZ:Asia/Almaty,Asia/Qyzylorda,Asia/Qostanay,Asia/Aqtobe,Asia/Aqtau,Asia/Atyrau,Asia/Oral|LA:Asia/Vientiane|LB:Asia/Beirut|LC:America/St_Lucia|LI:Europe/Vaduz|LK:Asia/Colombo|LR:Africa/Monrovia|LS:Africa/Maseru|LT:Europe/Vilnius|LU:Europe/Luxembourg|LV:Europe/Riga|LY:Africa/Tripoli|MA:Africa/Casablanca|MC:Europe/Monaco|MD:Europe/Chisinau|ME:Europe/Podgorica|MF:America/Marigot|MG:Indian/Antananarivo|MH:Pacific/Majuro,Pacific/Kwajalein|MK:Europe/Skopje|ML:Africa/Bamako|MM:Asia/Yangon,Asia/Rangoon|MN:Asia/Ulaanbaatar,Asia/Hovd|MO:Asia/Macau|MP:Pacific/Saipan|MQ:America/Martinique|MR:Africa/Nouakchott|MS:America/Montserrat|MT:Europe/Malta|MU:Indian/Mauritius|MV:Indian/Maldives|MW:Africa/Blantyre|MX:America/Mexico_City,America/Cancun,America/Merida,America/Monterrey,America/Matamoros,America/Chihuahua,America/Ciudad_Juarez,America/Ojinaga,America/Mazatlan,America/Bahia_Banderas,America/Hermosillo,America/Tijuana|MY:Asia/Kuala_Lumpur,Asia/Kuching|MZ:Africa/Maputo|NA:Africa/Windhoek|NC:Pacific/Noumea|NE:Africa/Niamey|NF:Pacific/Norfolk|NG:Africa/Lagos|NI:America/Managua|NL:Europe/Amsterdam|NO:Europe/Oslo|NP:Asia/Kathmandu,Asia/Katmandu|NR:Pacific/Nauru|NU:Pacific/Niue|NZ:Pacific/Auckland,Pacific/Chatham|OM:Asia/Muscat|PA:America/Panama|PE:America/Lima|PF:Pacific/Tahiti,Pacific/Marquesas,Pacific/Gambier|PG:Pacific/Port_Moresby,Pacific/Bougainville|PH:Asia/Manila|PK:Asia/Karachi|PL:Europe/Warsaw|PM:America/Miquelon|PN:Pacific/Pitcairn|PR:America/Puerto_Rico|PS:Asia/Gaza,Asia/Hebron|PT:Europe/Lisbon,Atlantic/Madeira,Atlantic/Azores|PW:Pacific/Palau|PY:America/Asuncion|QA:Asia/Qatar|RE:Indian/Reunion|RO:Europe/Bucharest|RS:Europe/Belgrade|RU:Europe/Kaliningrad,Europe/Moscow,Europe/Kirov,Europe/Volgograd,Europe/Astrakhan,Europe/Saratov,Europe/Ulyanovsk,Europe/Samara,Asia/Yekaterinburg,Asia/Omsk,Asia/Novosibirsk,Asia/Barnaul,Asia/Tomsk,Asia/Novokuznetsk,Asia/Krasnoyarsk,Asia/Irkutsk,Asia/Chita,Asia/Yakutsk,Asia/Khandyga,Asia/Vladivostok,Asia/Ust-Nera,Asia/Magadan,Asia/Sakhalin,Asia/Srednekolymsk,Asia/Kamchatka,Asia/Anadyr|UA:Europe/Simferopol,Europe/Kyiv,Europe/Kiev|RW:Africa/Kigali|SA:Asia/Riyadh|SB:Pacific/Guadalcanal|SC:Indian/Mahe|SD:Africa/Khartoum|SE:Europe/Stockholm|SG:Asia/Singapore|SH:Atlantic/St_Helena|SI:Europe/Ljubljana|SJ:Arctic/Longyearbyen|SK:Europe/Bratislava|SL:Africa/Freetown|SM:Europe/San_Marino|SN:Africa/Dakar|SO:Africa/Mogadishu|SR:America/Paramaribo|SS:Africa/Juba|ST:Africa/Sao_Tome|SV:America/El_Salvador|SX:America/Lower_Princes|SY:Asia/Damascus|SZ:Africa/Mbabane|TC:America/Grand_Turk|TD:Africa/Ndjamena|TF:Indian/Kerguelen|TG:Africa/Lome|TH:Asia/Bangkok|TJ:Asia/Dushanbe|TK:Pacific/Fakaofo|TL:Asia/Dili|TM:Asia/Ashgabat|TN:Africa/Tunis|TO:Pacific/Tongatapu|TR:Europe/Istanbul,Asia/Istanbul|TT:America/Port_of_Spain|TV:Pacific/Funafuti|TW:Asia/Taipei|TZ:Africa/Dar_es_Salaam|UG:Africa/Kampala|UM:Pacific/Midway,Pacific/Wake|US:America/New_York,America/Detroit,America/Kentucky/Louisville,America/Kentucky/Monticello,America/Indiana/Indianapolis,America/Indiana/Vincennes,America/Indiana/Winamac,America/Indiana/Marengo,America/Indiana/Petersburg,America/Indiana/Vevay,America/Chicago,America/Indiana/Tell_City,America/Indiana/Knox,America/Menominee,America/North_Dakota/Center,America/North_Dakota/New_Salem,America/North_Dakota/Beulah,America/Denver,America/Boise,America/Phoenix,America/Los_Angeles,America/Anchorage,America/Juneau,America/Sitka,America/Metlakatla,America/Yakutat,America/Nome,America/Adak,Pacific/Honolulu,US/Eastern,US/Central,US/Mountain,US/Pacific,US/Alaska,US/Hawaii|UY:America/Montevideo|UZ:Asia/Samarkand,Asia/Tashkent|VA:Europe/Vatican|VC:America/St_Vincent|VE:America/Caracas|VG:America/Tortola|VI:America/St_Thomas|VN:Asia/Ho_Chi_Minh,Asia/Saigon|VU:Pacific/Efate|WF:Pacific/Wallis|WS:Pacific/Apia|YE:Asia/Aden|YT:Indian/Mayotte|ZA:Africa/Johannesburg|ZM:Africa/Lusaka|ZW:Africa/Harare'.split('|').forEach(function (g) { var i = g.indexOf(':'); g.slice(i + 1).split(',').forEach(function (z) { m[z] = g.slice(0, i) }) }); return m })();
+function cName(c) { c = String(c || '').toUpperCase(); if (!c || c === 'XX' || c === 'T1') return ''; return CNT[c] || (RGN ? RGN.of(c) : c) }
+function ccOf(e) { if (!e) return ''; var tz = e.tz || '', c = String(e.country || '').toUpperCase(); if (c === 'XX' || c === 'T1') c = '';
+  /* توقيت الجهاز يغلب دولة الشبكة (الـVPN يغيّر الشبكة لا التوقيت)، إلا توقيت القدس مع شبكة فلسطين = فلسطين */
+  if (tz === 'Asia/Gaza' || tz === 'Asia/Hebron') return 'PS';
+  var t = TZC[tz] || ''; if (t === 'IL' && c === 'PS') return 'PS'; return t || c }
 function locOf(e) {
-  if (!e) return ''; var tz = e.tz || '', c = String(e.country || '').toUpperCase();
-  if (tz === 'Asia/Gaza') return 'غزة'; if (tz === 'Asia/Hebron') return 'الضفة الغربية';
-  if (c && c !== 'XX' && c !== 'T1') { var n = CNT[c] || (RGN ? RGN.of(c) : c); return n + (e.city ? ' · ' + e.city : '') }
-  if (tz) return tz.split('/').pop().replace(/_/g, ' ');
+  if (!e) return ''; var tz = e.tz || '', cc = ccOf(e);
+  if (cc === 'PS') return tz === 'Asia/Gaza' ? 'فلسطين / قطاع غزة' : 'فلسطين';
+  if (cc) return cName(cc) + (e.city && String(e.country || '').toUpperCase() === cc ? ' · ' + e.city : '');
+  if (tz && tz.indexOf('/') > 0) return tz.split('/').pop().replace(/_/g, ' ');
   return '';
 }
+/* موقع الجهاز من المنطقة التي اختارها (مع طلب أو من شريط «من أي منطقة تتصفح؟») */
+function areaLoc(a, e) { if (!a) return ''; if (OUTA(a)) { var n = cName(ccOf(e)); return n && n !== 'فلسطين' ? n : 'خارج غزة' } return 'فلسطين / ' + a }
+function countryOfLoc(l) { l = String(l || ''); return l ? l.split(' / ')[0].split(' · ')[0] : '' }
 function fmtDur(s) { if (s == null) return 'غير معروف'; s = Math.round(s); if (s < 60) return 'أقل من دقيقة'; var m = Math.round(s / 60); if (m < 60) return m + ' د'; var h = Math.floor(m / 60), r = m % 60; return h + ' س' + (r ? ' ' + r + ' د' : '') }
 function tm(s) { return new Date(s).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) }
 function dn(d) { var p = d.split('-'); return +p[2] + '/' + +p[1] }
 function dnFull(d) { var p = d.split('-'); return +p[2] + '/' + +p[1] + '/' + p[0] }
 function devName(d) { d = String(d || ''); var p = d.split('|'); return p[1] || (p[0] === 'd' ? 'كمبيوتر' : p[0] === 'm' ? 'جوال' : 'غير معروف') }
 var LAST = null;
+/* v49: تتحدث الأرقام وحدها كل دقيقة والصفحة ظاهرة، وفور الرجوع إليها، مع بقاء مكان التمرير والتصفية والنافذة المفتوحة */
+var RF = { t: 0, busy: 0 };
+function refresh() {
+  if (tab !== 'stats' || !$('#st') || !LAST || RF.busy || document.visibilityState === 'hidden') return; RF.busy = 1;
+  var since = sinceIso(range);
+  Promise.all([events(since), firstSeen(since)]).then(function (r) { RF.t = Date.now(); var y = scrollY; LAST = analyze(r[0], r[1]); draw(LAST); scrollTo(0, y); var m = $('#mdl'); if (m && m.dataset.day) dayPop(LAST, m.dataset.day) })
+    .catch(function (e) { if (e.message === 'login') loginView('انتهت الجلسة، ادخل مرة أخرى.') }).then(function () { RF.busy = 0 });
+}
+setInterval(function () { if (Date.now() - RF.t > 55000) refresh() }, 15000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - RF.t > 10000) refresh() });
 function stats() {
   $('#out').hidden = !LIVE;
   shell('<div class="chips">' + RANGES.map(function (r) { return '<button data-rg="' + r[0] + '" class="' + (r[0] === range ? 'on' : '') + '">' + r[1] + '</button>' }).join('') + '</div><div id="st"><p class="empty">جارٍ التحميل…</p></div>' + exportCard());
   app.querySelectorAll('[data-rg]').forEach(function (b) { b.onclick = function () { range = +b.dataset.rg; stats() } });
   wireExport();
   var since = sinceIso(range);
-  Promise.all([events(since), firstSeen(since)]).then(function (r) { LAST = analyze(r[0], r[1]); draw(LAST) }).catch(function (e) { if (e.message === 'login') return loginView('انتهت الجلسة، ادخل مرة أخرى.'); $('#st').innerHTML = '<p class="empty">تعذّر تحميل البيانات. تأكد من الاتصال ثم حدّث الصفحة.</p>' });
+  Promise.all([events(since), firstSeen(since)]).then(function (r) { RF.t = Date.now(); LAST = analyze(r[0], r[1]); draw(LAST) }).catch(function (e) { if (e.message === 'login') return loginView('انتهت الجلسة، ادخل مرة أخرى.'); $('#st').innerHTML = '<p class="empty">تعذّر تحميل البيانات. تأكد من الاتصال ثم حدّث الصفحة.</p>' });
 }
 /* تحليل الأحداث: زيارات كل جهاز في كل يوم (الوقت، المدة، الموقع)، والمنتجات (المشاهدة، المشاركة، الطلب، الموقع، منطقة الطلب) */
 function analyze(ev, fs) {
-  var A = { ev: ev, V: {}, vis: 0, P: {}, by: { view: 0, share: 0, order: 0, contact: 0 }, amt: 0, src: {}, dev: {}, days: {}, VD: {}, VT: {}, VN: {}, VL: {}, FS: {}, RT: {}, nV: 0, orders: [], dur: 0, durN: 0 };
-  ev.forEach(function (e) { if (e.kind === 'visit' && e.vid && (!A.FS[e.vid] || e.created_at < A.FS[e.vid])) A.FS[e.vid] = e.created_at });
+  var A = { ev: ev, V: {}, vis: 0, P: {}, by: { view: 0, share: 0, order: 0, contact: 0 }, amt: 0, src: {}, dev: {}, days: {}, VD: {}, VT: {}, VN: {}, VL: {}, AR: {}, FS: {}, LV: {}, parts: [], ct: {}, RT: {}, nV: 0, orders: [], dur: 0, durN: 0 };
+  ev.forEach(function (e) { if (e.kind === 'visit' && e.vid && (!A.FS[e.vid] || e.created_at < A.FS[e.vid])) A.FS[e.vid] = e.created_at; if (e.vid && e.area) A.AR[e.vid] = areaLoc(e.area, e) });
   Object.keys(fs || {}).forEach(function (v) { if (A.FS[v] && fs[v] < A.FS[v]) A.FS[v] = fs[v] });
   ev.forEach(function (e) {
     var dk = dayKey(e.created_at); A.days[dk] = A.days[dk] || { v: {}, o: 0 };
-    var L = locOf(e);
+    var L = (e.vid && A.AR[e.vid]) || locOf(e);
+    /* v49: زيارتان من الجهاز نفسه خلال ثوانٍ = زيارة واحدة (تكرار قديم من الآيفون) */
+    if (e.kind === 'visit' && e.vid) { var tv = Date.parse(e.created_at), lv = A.LV[e.vid]; if (lv && Math.abs(tv - lv.t) < 10000) { if (e.dur != null && (lv.z.dur == null || +e.dur > lv.z.dur)) { var dx = (A.VD[lv.d] || {})[e.vid]; if (dx) { if (lv.z.dur != null) { dx.dur -= lv.z.dur; A.dur -= lv.z.dur } else { dx.kn++; A.durN++ } dx.dur += +e.dur; A.dur += +e.dur } lv.z.dur = +e.dur } return } }
     if (e.kind === 'visit') { A.vis++; A.V[e.vid] = 1; A.days[dk].v[e.vid] = 1; var s = e.ref || 'direct'; A.src[s] = (A.src[s] || 0) + 1; A.VT[e.vid] = devName(e.dev); if (!A.VN[e.vid]) A.VN[e.vid] = ++A.nV; if (L) A.VL[e.vid] = L;
       var x = (A.VD[dk] = A.VD[dk] || {})[e.vid] = A.VD[dk][e.vid] || { n: 0, a: e.created_at, b: e.created_at, list: [], dur: 0, kn: 0 };
       var end = e.last_at && e.last_at > e.created_at ? e.last_at : e.created_at;
-      x.n++; if (e.created_at < x.a) x.a = e.created_at; if (end > x.b) x.b = end; x.list.push({ a: e.created_at, b: end, dur: e.dur == null ? null : +e.dur, ref: e.ref, loc: L });
+      x.n++; if (e.created_at < x.a) x.a = e.created_at; if (end > x.b) x.b = end; var zz = { a: e.created_at, b: end, dur: e.dur == null ? null : +e.dur, ref: e.ref, loc: L }; x.list.push(zz); if (e.vid) A.LV[e.vid] = { t: Date.parse(e.created_at), z: zz, d: dk };
       if (e.dur != null) { x.dur += +e.dur; x.kn++; A.dur += +e.dur; A.durN++ }
       if (A.FS[e.vid] && dayKey(A.FS[e.vid]) < dk) A.RT[e.vid] = 1; return }
-    if (e.vid && L && !A.VL[e.vid]) A.VL[e.vid] = L;
-    if (A.by[e.kind] != null) A.by[e.kind]++;
-    if (e.kind === 'order') { A.days[dk].o++; A.amt += +e.amount || 0; A.orders.push(e) }
+    if (e.vid && L && (!A.VL[e.vid] || A.AR[e.vid])) A.VL[e.vid] = L;
+    var part = e.kind === 'order' && e.ref === 'mahr-part'; /* قطعة داخل طلب «جهّزي مهرك»: تظهر باسمها، والطلب نفسه يُحسب مرة */
+    if (part) A.parts.push(e);
+    if (A.by[e.kind] != null && !part) A.by[e.kind]++;
+    if (e.kind === 'contact') { var ct = e.ref || 'wa'; A.ct[ct] = (A.ct[ct] || 0) + 1 }
+    if (e.kind === 'order' && !part) { A.days[dk].o++; A.amt += +e.amount || 0; A.orders.push(e) }
     if (!e.product || e.kind === 'contact') return;
-    var p = A.P[e.product] = A.P[e.product] || { id: e.product, name: e.pname, view: 0, share: 0, order: 0, qty: 0, amount: 0, link: 0, loc: {}, area: {} };
+    var p = A.P[e.product] = A.P[e.product] || { id: e.product, name: e.pname, view: 0, share: 0, order: 0, qty: 0, amount: 0, link: 0, loc: {}, area: {}, mp: 0 };
+    if (part) p.mp++;
     if (e.pname) p.name = e.pname; p[e.kind]++; if (e.kind === 'order') { p.qty += +e.qty || 1; p.amount += +e.amount || 0; if (e.area) p.area[e.area] = (p.area[e.area] || 0) + 1 } if (e.kind === 'view' && e.ref === 'link') p.link++;
     var LL = A.VL[e.vid] || L || ''; if (LL && (e.kind === 'view' || e.kind === 'order')) p.loc[LL] = (p.loc[LL] || 0) + 1;
   });
@@ -241,34 +270,44 @@ function analyze(ev, fs) {
 }
 function topOf(o) { var ks = Object.keys(o || {}), t = 0, b = null; ks.forEach(function (k) { t += o[k]; if (!b || o[k] > o[b]) b = k }); return b ? { k: b, p: Math.round(o[b] / t * 100), n: ks.length } : null }
 function thumb(id, cls) { var p = prod(id); return '<span class="pth' + (cls ? ' ' + cls : '') + '">' + (p && p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : '<i>◆</i>') + '</span>' }
-function canOpen(id) { var p = prod(id); return !!(p && p.link) }
+function canOpen(id) { var p = prod(id); return !!(p && p.link) || (/^page:/.test(id) && !O.studio) }
 function draw(A) {
   var list = A.list, nv = Object.keys(A.V).length, ret = Object.keys(A.RT);
   var best = function (k) { var x = list.slice().sort(function (a, b) { return b[k] - a[k] })[0]; return x && x[k] ? x : null };
   var bo = best('order'), bs = best('share'), bv = best('view');
   var kp = function (l, v, s, hi, id) { return '<' + (id ? 'button type="button" id="' + id + '"' : 'div') + ' class="kpi' + (hi ? ' hi' : '') + (id ? ' clk' : '') + '"><span>' + l + (id ? ' <em>تفاصيل ‹</em>' : '') + '</span><b>' + v + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</' + (id ? 'button' : 'div') + '>' };
   var tc = function (ic, l, x, k, u) { var ok = x && canOpen(x.id); return '<' + (ok ? 'button type="button" data-pv="' + esc(x.id) + '"' : 'div') + ' class="topc' + (ok ? ' clk' : '') + '">' + (x ? thumb(x.id, 'big') : '<i>' + ic + '</i>') + '<div><span>' + l + '</span><b>' + (x ? esc(pName(x.id, x.name)) : '—') + '</b><small>' + (x ? fmt(x[k]) + ' ' + u : 'لا بيانات بعد') + (ok ? ' · معاينة' : '') + '</small></div></' + (ok ? 'button' : 'div') + '>' };
+  var G = (O.groups || []).filter(function (g) { return list.some(function (p) { var q = prod(p.id); return q && q.grp === g[0] }) });
+  if (PF !== 'all' && !G.some(function (g) { return g[0] === PF })) PF = 'all';
+  var full = list; list = PF === 'all' ? list : list.filter(function (p) { var q = prod(p.id); return q && q.grp === PF });
   var mx = Math.max.apply(null, list.map(function (p) { return p.view }).concat([1]));
-  var locCell = function (p) { var a = topOf(p.loc), b = topOf(p.area); if (!a && !b) return '<span style="color:var(--mut)">—</span>';
+  var locCell = function (p) { var a = topOf(p.loc), b = null; if (!a) return '<span style="color:var(--mut)">—</span>';
     return (a ? '<span class="loc">' + PIN + esc(a.k) + (a.n > 1 ? ' <small>' + a.p + '%</small>' : '') + '</span>' : '') + (b ? '<small class="ar">منطقة الطلب: ' + esc(b.k) + (b.n > 1 ? ' ' + b.p + '%' : '') + '</small>' : '') };
   var h = '<div class="upd"><span>آخر تحديث ' + new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + '</span><button id="rf">تحديث</button></div>' +
-    (LIVE && !NEWDB ? '<div class="note">قاعدة البيانات تحتاج تحديث v47 حتى تظهر مدة الزيارة والموقع ومنطقة الطلب. انسخيه من الاستوديو وشغّليه مرة واحدة.</div>' : '') +
-    '<div class="kpis">' + kp('الزوار', fmt(nv), 'أجهزة مختلفة · ' + fmt(A.vis) + ' زيارة' + (ret.length ? ' · ' + fmt(ret.length) + ' عائد' : '') + (A.durN ? ' · ' + fmtDur(A.dur) : ''), 1, 'kv') + kp(LB.view, fmt(A.by.view), LB.viewS) + kp('المشاركات', fmt(A.by.share), 'ضغطات زر المشاركة') + kp(LB.order, fmt(A.by.order), LB.orderS + (A.amt ? ' · ≈ ₪' + fmt(A.amt) : '')) + kp('تواصل واتساب', fmt(A.by.contact), 'ضغطات أرقام واتساب') + '</div>' +
+    (LIVE && !NEWDB ? '<div class="note">قاعدة البيانات تحتاج تحديث v49 حتى تظهر مدة الزيارة والموقع ومنطقة الزائر. انسخيه من الاستوديو وشغّليه مرة واحدة.</div>' : '') +
+    '<div class="kpis">' + kp('الزوار', fmt(nv), 'أجهزة مختلفة · ' + fmt(A.vis) + ' زيارة' + (ret.length ? ' · ' + fmt(ret.length) + ' عائد' : '') + (A.durN ? ' · ' + fmtDur(A.dur) : ''), 1, 'kv') + kp(LB.view, fmt(A.by.view), LB.viewS) + kp('المشاركات', fmt(A.by.share), 'ضغطات زر المشاركة') + kp(LB.order, fmt(A.by.order), LB.orderS + (A.amt ? ' · ≈ ₪' + fmt(A.amt) : '')) + kp('التواصل', fmt(A.by.contact), ctTxt(A.ct)) + '</div>' +
     '<div class="tops">' + tc('★', 'الأكثر طلباً', bo, 'order', 'طلب') + tc('↗', 'الأكثر انتشاراً', bs, 'share', 'مشاركة') + tc('◉', 'الأكثر مشاهدة', bv, 'view', 'مشاهدة') + '</div>' +
     '<section class="card"><h2>الزوار يومياً</h2><p class="s">عدد الأجهزة التي فتحت الموقع في كل يوم، والنقاط عدد الطلبات. اضغط على أي يوم لتفاصيله.</p>' + chart(A.days) + '</section>' +
-    '<section class="card"><h2>' + LB.prod + '</h2><p class="s">' + LB.prodS + (BIO ? '' : ' اضغط على الصورة أو الاسم لمعاينة المنتج (لا تُحسب زيارة).') + '</p>' + (list.length ? '<div class="tscroll"><table><tr><th>المنتج</th><th>مشاهدة</th><th>مشاركة</th><th>طلب</th><th>نسبة الطلب</th><th>' + PIN + ' الموقع</th></tr>' +
-      list.slice(0, showAll ? list.length : 12).map(function (p) { var ok = canOpen(p.id); return '<tr><td class="pn"><div class="pnr">' + (ok ? '<button type="button" class="pnb" data-pv="' + esc(p.id) + '">' : '<div class="pnb">') + thumb(p.id) + '<b>' + esc(pName(p.id, p.name)) + '</b>' + (ok ? '</button>' : '</div>') + '</div><div class="bar"><i style="width:' + Math.round(p.view / mx * 100) + '%"></i></div></td><td class="n">' + fmt(p.view) + (p.link ? ' <small style="color:var(--mut)">(' + fmt(p.link) + ' من روابط)</small>' : '') + '</td><td class="n">' + fmt(p.share) + '</td><td class="n">' + fmt(p.order) + (p.qty > p.order ? ' <small style="color:var(--mut)">(' + fmt(p.qty) + ' قطعة)</small>' : '') + '</td><td class="n">' + (p.view ? Math.round(p.order / p.view * 100) + '%' : '—') + '</td><td class="lc">' + locCell(p) + '</td></tr>' }).join('') + '</table></div>' +
+    '<section class="card" id="prods"><h2>' + LB.prod + '</h2><p class="s">' + LB.prodS + (BIO ? '' : ' اضغط على الصورة أو الاسم لمعاينة المنتج (لا تُحسب زيارة).') + '</p>' +
+      (G.length ? '<div class="chips pf">' + [['all', 'الكل']].concat(G).map(function (g) { var n = g[0] === 'all' ? full.length : full.filter(function (p) { var q = prod(p.id); return q && q.grp === g[0] }).length; return '<button data-pf="' + esc(g[0]) + '" class="' + (PF === g[0] ? 'on' : '') + '">' + esc(g[1]) + ' <small>' + n + '</small></button>' }).join('') + '</div>' : '') + (list.length ? '<div class="tscroll"><table><tr><th>' + (HTMLS ? 'الصفحة' : BIO ? 'المثال' : 'المنتج') + '</th><th>مشاهدة</th><th>مشاركة</th><th>طلب</th><th>نسبة الطلب</th><th>' + PIN + ' الموقع</th></tr>' +
+      list.slice(0, showAll ? list.length : 12).map(function (p) { var ok = canOpen(p.id); return '<tr><td class="pn"><div class="pnr">' + (ok ? '<button type="button" class="pnb" data-pv="' + esc(p.id) + '">' : '<div class="pnb">') + thumb(p.id) + '<b>' + esc(pName(p.id, p.name)) + '</b>' + (ok ? '</button>' : '</div>') + '</div><div class="bar"><i style="width:' + Math.round(p.view / mx * 100) + '%"></i></div></td><td class="n">' + fmt(p.view) + (p.link ? ' <small style="color:var(--mut)">(' + fmt(p.link) + ' من روابط)</small>' : '') + '</td><td class="n">' + fmt(p.share) + '</td><td class="n">' + fmt(p.order) + (p.mp ? ' <small style="color:var(--mut)">(' + fmt(p.mp) + ' ضمن جهّزي مهرك)</small>' : '') + (p.qty > p.order ? ' <small style="color:var(--mut)">(' + fmt(p.qty) + ' قطعة)</small>' : '') + '</td><td class="n">' + (p.view ? Math.round(p.order / p.view * 100) + '%' : '—') + '</td><td class="lc">' + locCell(p) + '</td></tr>' }).join('') + '</table></div>' +
       (list.length > 12 ? '<button class="more" id="all">' + (showAll ? 'عرض أقل' : 'عرض كل ' + LB.prod + ' (' + list.length + ')') + '</button>' : '') : '<p class="empty">لا بيانات بعد</p>') + '</section>' +
     '<div class="tops" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><section class="card" style="margin:0"><h2>من أين جاء الزوار</h2><div class="rows">' + rowsOf(A.src, function (k) { return SRC[k] || k }) + '</div></section>' +
-    '<section class="card" style="margin:0"><h2>' + PIN + ' مواقع الزوار (تقريبي)</h2><p class="s">من إعدادات جهاز الزائر وشبكته. ليس عنواناً دقيقاً.</p><div class="rows">' + rowsOf(countBy(A.VL, Object.keys(A.V)), null, 'غير معروف') + '</div></section>' +
+    '<section class="card" style="margin:0"><h2>' + PIN + ' الدول</h2><p class="s">عدد الأجهزة من كل دولة، من إعدادات جهاز الزائر وشبكته (تقريبي).</p><div class="rows">' + rowsOf(countries(A), null, null, 15, 1) + '</div></section>' +
+    (gazaAreas(A) ? '<section class="card" style="margin:0"><h2>' + PIN + ' فلسطين ومناطق غزة</h2><p class="s">من اختيار الزائر لمنطقته (مع الطلب أو من سؤال أول زيارة)، وإلا من توقيت جهازه.</p><div class="rows">' + rowsOf(gazaAreas(A), null, null, 12, 1) + '</div></section>' : '') +
     '<section class="card" style="margin:0"><h2>الأجهزة</h2><p class="s">نوع الجهاز كما يذكره المتصفح، وكل جهاز يُحسب مرة.</p><div class="rows">' + rowsOf(A.dev) + '</div></section></div>' + devDays(A) +
     (LIVE ? '' : '<section class="card"><h2>بيانات التجربة</h2><p class="s">لعرض اللوحة على العميل: أضيفي أرقاماً تجريبية لآخر 30 يوماً، ثم امسحيها قبل التسليم.</p><div class="demo"><button class="btn ghost" id="dmo">إضافة بيانات تجريبية</button><button class="btn ghost" id="dclr">مسح بيانات التجربة</button></div></section>');
   $('#st').innerHTML = h;
   $('#rf').onclick = stats; if ($('#alld')) $('#alld').onclick = function () { showDev = !showDev; draw(A) }; if ($('#all')) $('#all').onclick = function () { showAll = !showAll; draw(A) };
   $('#kv').onclick = function () { dayPop(A) };
+  $('#st').querySelectorAll('[data-pf]').forEach(function (b) { b.onclick = function () { PF = b.dataset.pf; showAll = false; var y = scrollY; draw(A); scrollTo(0, y) } });
   $('#st').querySelectorAll('[data-day]').forEach(function (r) { r.addEventListener('click', function () { dayPop(A, r.getAttribute('data-day')) }) });
   if ($('#dmo')) { $('#dmo').onclick = function () { demoFill(); stats(); toast('أُضيفت بيانات تجريبية') }; $('#dclr').onclick = function () { ls.del('own-ev-' + SID); ls.del('own-day-' + SID); ls.del('own_last_' + SID); document.cookie = 'own_last_' + SID + '=; max-age=0; path=/'; stats(); toast('مُسحت بيانات التجربة') } }
 }
+var CTN = { wa: 'واتساب', tel: 'اتصال', mail: 'بريد', book: 'حجز موعد' };
+function ctTxt(o) { var ks = Object.keys(o || {}).sort(function (a, b) { return o[b] - o[a] }); return ks.length ? ks.map(function (k) { return (CTN[k] || k) + ' ' + fmt(o[k]) }).join(' · ') : 'واتساب، اتصال، بريد، حجز' }
+function countries(A) { var o = {}; Object.keys(A.V).forEach(function (v) { var c = countryOfLoc(A.VL[v]) || 'غير معروف'; if (c === 'خارج غزة') c = 'خارج فلسطين (غير محدد)'; o[c] = (o[c] || 0) + 1 }); return o }
+function gazaAreas(A) { var o = {}, n = 0; Object.keys(A.V).forEach(function (v) { var l = A.VL[v] || ''; if (countryOfLoc(l) !== 'فلسطين') return; var a = l.split(' / ')[1] || 'غير محددة'; o[a] = (o[a] || 0) + 1; n++ }); return n ? o : null }
 function countBy(map, keys) { var o = {}; keys.forEach(function (k) { var v = map[k] || 'غير معروف'; o[v] = (o[v] || 0) + 1 }); return o }
 var showDev = false;
 function dayRows(A, only) {
@@ -298,8 +337,9 @@ function dayPop(A, d) {
     '<h3 class="h3">' + PIN + ' المواقع (تقريبي)</h3><div class="rows">' + rowsOf(locs, null, 'غير معروف') + '</div>' +
     '<h3 class="h3">الأجهزة وزياراتها</h3><div class="tscroll"><table><tr><th>الجهاز</th><th>' + PIN + ' الموقع</th><th>الزيارات (الوقت · المدة)</th><th>مجموع اليوم</th></tr>' +
     rows.map(function (r) { var x = r[2]; return '<tr><td>' + devCell(A, r[1], r[0]) + '</td><td class="lc">' + esc(A.VL[r[1]] || '—') + '</td><td class="vl">' + x.list.slice().sort(function (a, b) { return a.a < b.a ? -1 : 1 }).map(function (z) { return '<div>' + tm(z.a) + (z.b > z.a && tm(z.b) !== tm(z.a) ? ' – ' + tm(z.b) : '') + ' · <b>' + fmtDur(z.dur) + '</b>' + (z.ref && z.ref !== 'direct' ? ' <small>' + esc(SRC[z.ref] || z.ref) + '</small>' : '') + '</div>' }).join('') + '</td><td class="n">' + totDur(x) + '</td></tr>' }).join('') + '</table></div>' +
-    (od.length ? '<h3 class="h3">طلبات اليوم</h3><div class="tscroll"><table><tr><th>الوقت</th><th>المنتج</th><th>منطقة الطلب</th><th>' + PIN + ' تقريبي</th></tr>' + od.map(function (e) { return '<tr><td class="n">' + tm(e.created_at) + '</td><td>' + esc(pName(e.product, e.pname) || '—') + (+e.qty > 1 ? ' ×' + e.qty : '') + '</td><td>' + esc(e.area || '—') + '</td><td class="lc">' + esc(locOf(e) || A.VL[e.vid] || '—') + '</td></tr>' }).join('') + '</table></div>' : '');
-  var m = modal('تفاصيل الزوار · ' + dnFull(d), body);
+    (od.length ? '<h3 class="h3">طلبات اليوم</h3><div class="tscroll"><table><tr><th>الوقت</th><th>المنتج</th><th>منطقة الطلب</th><th>' + PIN + ' تقريبي</th></tr>' + od.map(function (e) { return '<tr><td class="n">' + tm(e.created_at) + '</td><td>' + esc(pName(e.product, e.pname) || '—') + (+e.qty > 1 ? ' ×' + e.qty : '') + '</td><td>' + esc(e.area || '—') + '</td><td class="lc">' + esc(A.VL[e.vid] || locOf(e) || '—') + '</td></tr>' }).join('') + '</table></div>' : '');
+  var my = $('#mdl') && $('#mdl').dataset.day === d ? $('#mdl .mbd').scrollTop : 0;
+  var m = modal('تفاصيل الزوار · ' + dnFull(d), body); m.dataset.day = d; if (my) m.querySelector('.mbd').scrollTop = my;
   m.querySelectorAll('[data-pd]').forEach(function (b) { b.onclick = function () { dayPop(A, b.dataset.pd) } });
   var on = m.querySelector('.dchips .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
@@ -313,10 +353,11 @@ addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#mdl')) 
 /* معاينة المنتج داخل اللوحة: تُفتح صفحة المنتج في الموقع نفسه دون أن تُحسب زيارة أو مشاهدة */
 window.__OWN_ADMIN = 1;
 function prodPop(id) {
-  var p = prod(id); if (!p || !p.link) return;
+  var p = prod(id); if (!p && /^page:/.test(id)) p = { link: '', page: id.slice(5) }; if (!p || (!p.link && !p.page)) return;
   var m = modal(pName(id), '<div class="pvw"><iframe title="معاينة المنتج"></iframe></div><p class="s" style="text-align:center;margin:8px 0 0">معاينة فقط: فتح المنتج من هنا لا يُحسب زيارة ولا مشاهدة.</p>', 'pvm'), f = m.querySelector('iframe');
   var sh = null; try { sh = O.studio && window.parent && window.parent.__ownPvHtml } catch (e) { }
   if (sh) { f.onload = function () { try { f.contentWindow.location.hash = p.link.slice(1) } catch (e) { } f.onload = null }; f.srcdoc = sh() }
+  else if (p.page) { var pg = p.page.split('#'), fn = pg[0].split('/').pop() || 'index.html'; f.src = fn + '?ownpv=1' + (pg[1] ? '#' + pg[1] : '') }
   else f.src = 'index.html?ownpv=1' + p.link;
 }
 app.addEventListener('click', function (e) { var b = e.target.closest('[data-pv]'); if (b) prodPop(b.getAttribute('data-pv')) });
@@ -351,16 +392,18 @@ function sheetsOf(A, from, to) {
   var nv = Object.keys(A.V).length, ret = Object.keys(A.RT).length, brand = nm(O.brand) || SID;
   var sum = [['البند', 'القيمة'], ['الموقع', brand], ['الفترة', dnFull(from) + (to !== from ? ' — ' + dnFull(to) : '')], ['تاريخ التصدير', new Date().toLocaleString('ar-EG-u-nu-latn')],
     ['الزوار (أجهزة مختلفة)', nv], ['الزيارات', A.vis], ['أجهزة عائدة', ret], ['مجموع مدة الزيارات (دقيقة)', A.durN ? mins(A.dur) : 'غير معروف'],
-    [LB.view, A.by.view], ['المشاركات', A.by.share], [LB.order, A.by.order], ['قيمة الطلبات التقريبية (₪)', A.amt || 0], ['تواصل واتساب', A.by.contact]];
+    [LB.view, A.by.view], ['المشاركات', A.by.share], [LB.order, A.by.order], ['قيمة الطلبات التقريبية (₪)', A.amt || 0], ['التواصل (واتساب، اتصال، بريد، حجز)', A.by.contact]];
   var dayS = [['التاريخ', 'الأجهزة', 'الزيارات', 'أجهزة عائدة', 'مجموع المدة (دقيقة)', 'الطلبات']];
   Object.keys(A.days).sort().forEach(function (d) { var D = A.VD[d] || {}, vs = Object.keys(D), n = 0, sd = 0, kn = 0, rt = 0; vs.forEach(function (v) { n += D[v].n; sd += D[v].dur; kn += D[v].kn; if (isRet(A, v, d)) rt++ }); dayS.push([dnFull(d), vs.length, n, rt, kn ? mins(sd) : 'غير معروف', A.days[d].o]) });
-  var prodS = [['المنتج', 'مشاهدة', 'مشاركة', 'طلب', 'عدد القطع', 'نسبة الطلب %', 'قيمة الطلبات (₪)', 'الموقع الأكثر (تقريبي)', 'منطقة الطلب الأكثر']];
-  A.list.forEach(function (p) { var a = topOf(p.loc), b = topOf(p.area); prodS.push([pName(p.id, p.name), p.view, p.share, p.order, p.qty, p.view ? Math.round(p.order / p.view * 100) : 0, p.amount || 0, a ? a.k + ' (' + a.p + '%)' : '', b ? b.k + ' (' + b.p + '%)' : '']) });
-  var visS = [['التاريخ', 'وقت الفتح', 'آخر نشاط', 'المدة (دقيقة)', 'الجهاز', 'نوع الجهاز', 'الموقع (تقريبي)', 'عائد', 'المصدر']];
-  Object.keys(A.VD).sort().forEach(function (d) { Object.keys(A.VD[d]).forEach(function (v) { A.VD[d][v].list.slice().sort(function (a, b) { return a.a < b.a ? -1 : 1 }).forEach(function (z) { visS.push([dnFull(d), tmx(z.a), tmx(z.b), mins(z.dur), 'جهاز ' + A.VN[v], A.VT[v] || '', z.loc || A.VL[v] || 'غير معروف', isRet(A, v, d) ? 'نعم' : 'لا', SRC[z.ref || 'direct'] || z.ref || '']) }) }) });
-  var ordS = [['التاريخ', 'الوقت', 'المنتج', 'الكمية', 'القيمة (₪)', 'منطقة الطلب', 'الموقع (تقريبي)', 'الجهاز']];
-  A.orders.forEach(function (e) { ordS.push([dnFull(dayKey(e.created_at)), tmx(e.created_at), pName(e.product, e.pname) || '—', +e.qty || 1, +e.amount || 0, e.area || '', locOf(e) || A.VL[e.vid] || '', e.vid && A.VN[e.vid] ? 'جهاز ' + A.VN[e.vid] : '']) });
-  return [['ملخص', sum, [30, 34]], ['الأيام', dayS, [14, 10, 10, 12, 18, 10]], [LB.prod, prodS, [34, 10, 10, 10, 10, 12, 16, 24, 22]], ['الزيارات', visS, [13, 11, 11, 13, 10, 13, 20, 8, 14]], ['الطلبات', ordS, [13, 10, 30, 8, 12, 16, 18, 10]]];
+  var GN = {}; (O.groups || []).forEach(function (g) { GN[g[0]] = g[1] });
+  var prodS = [['المنتج', 'القسم', 'مشاهدة', 'مشاركة', 'طلب', 'منها ضمن جهّزي مهرك', 'عدد القطع', 'نسبة الطلب %', 'قيمة الطلبات (₪)', 'الموقع الأكثر (تقريبي)', 'منطقة الطلب الأكثر']];
+  A.list.forEach(function (p) { var a = topOf(p.loc), b = topOf(p.area), q = prod(p.id); prodS.push([pName(p.id, p.name), (q && GN[q.grp]) || '', p.view, p.share, p.order, p.mp || 0, p.qty, p.view ? Math.round(p.order / p.view * 100) : 0, p.amount || 0, a ? a.k + ' (' + a.p + '%)' : '', b ? b.k + ' (' + b.p + '%)' : '']) });
+  var visS = [['التاريخ', 'وقت الفتح', 'آخر نشاط', 'المدة (دقيقة)', 'الجهاز', 'نوع الجهاز', 'الدولة', 'الموقع (تقريبي)', 'عائد', 'المصدر']];
+  Object.keys(A.VD).sort().forEach(function (d) { Object.keys(A.VD[d]).forEach(function (v) { A.VD[d][v].list.slice().sort(function (a, b) { return a.a < b.a ? -1 : 1 }).forEach(function (z) { visS.push([dnFull(d), tmx(z.a), tmx(z.b), mins(z.dur), 'جهاز ' + A.VN[v], A.VT[v] || '', countryOfLoc(z.loc || A.VL[v]) || 'غير معروف', z.loc || A.VL[v] || 'غير معروف', isRet(A, v, d) ? 'نعم' : 'لا', SRC[z.ref || 'direct'] || z.ref || '']) }) }) });
+  var ordS = [['التاريخ', 'الوقت', 'المنتج', 'الكمية', 'القيمة (₪)', 'منطقة الطلب', 'الموقع (تقريبي)', 'الجهاز', 'ملاحظة']];
+  A.orders.forEach(function (e) { ordS.push([dnFull(dayKey(e.created_at)), tmx(e.created_at), pName(e.product, e.pname) || '—', +e.qty || 1, +e.amount || 0, e.area || '', A.VL[e.vid] || locOf(e) || '', e.vid && A.VN[e.vid] ? 'جهاز ' + A.VN[e.vid] : '', '']) });
+  A.parts.forEach(function (e) { ordS.push([dnFull(dayKey(e.created_at)), tmx(e.created_at), pName(e.product, e.pname) || '—', +e.qty || 1, +e.amount || 0, e.area || '', A.VL[e.vid] || locOf(e) || '', e.vid && A.VN[e.vid] ? 'جهاز ' + A.VN[e.vid] : '', 'قطعة ضمن طلب جهّزي مهرك (لا تُحسب طلباً مستقلاً)']) });
+  return [['ملخص', sum, [30, 34]], ['الأيام', dayS, [14, 10, 10, 12, 18, 10]], [LB.prod, prodS, [34, 12, 10, 10, 10, 14, 10, 12, 16, 24, 22]], ['الزيارات', visS, [13, 11, 11, 13, 10, 13, 16, 22, 8, 14]], ['الدول', [['الدولة', 'الأجهزة']].concat(Object.keys(countries(A)).sort(function (a, b) { return countries(A)[b] - countries(A)[a] }).map(function (k) { return [k, countries(A)[k]] })).concat(gazaAreas(A) ? [['', ''], ['مناطق فلسطين وغزة', 'الأجهزة']].concat(Object.keys(gazaAreas(A)).map(function (k) { return [k, gazaAreas(A)[k]] })) : []), [30, 12]], ['الطلبات', ordS, [13, 10, 30, 8, 12, 16, 18, 10, 34]]];
 }
 function xlsx(sheets) {
   var X = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '') };
@@ -396,9 +439,9 @@ function zip(files) {
   return new Blob(parts.concat(cen, [new Uint8Array(z)]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
-function rowsOf(o, lab, unk) { var ks = Object.keys(o).filter(function (k) { return o[k] > 0 }).sort(function (a, b) { return o[b] - o[a] }), t = ks.reduce(function (a, k) { return a + o[k] }, 0);
+function rowsOf(o, lab, unk, max, cnt) { var ks = Object.keys(o).filter(function (k) { return o[k] > 0 }).sort(function (a, b) { return o[b] - o[a] }), t = ks.reduce(function (a, k) { return a + o[k] }, 0);
   if (!t) return '<p class="empty">لا بيانات بعد</p>';
-  return ks.slice(0, 8).map(function (k) { var p = Math.round(o[k] / t * 100); return '<div class="r"><span>' + esc(lab ? lab(k) : k) + '</span><div class="bar"><i style="width:' + p + '%"></i></div><b>' + p + '%</b></div>' }).join('') }
+  return ks.slice(0, max || 8).map(function (k) { var p = Math.round(o[k] / t * 100); return '<div class="r"><span>' + esc(lab ? lab(k) : k) + '</span><div class="bar"><i style="width:' + p + '%"></i></div><b>' + (cnt ? fmt(o[k]) + ' <small style="font-weight:400;color:var(--mut)">' + p + '%</small>' : p + '%') + '</b></div>' }).join('') }
 function chart(days) {
   var n = Math.min(range < 7 ? 7 : range, 30), W = 640, H = 200, pl = 28, pb = 24, pt = 12, out = [];
   for (var i = n - 1; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); var k = dayKey(d), x = days[k] || { v: {}, o: 0 }; out.push({ k: k, d: d, v: Object.keys(x.v).length, o: x.o }) }

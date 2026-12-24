@@ -1014,7 +1014,10 @@ const Mahr = (() => {
       f.innerHTML = `<div class="in"><div class="tot"><div><span>${t('catPrice')}</span><b>${fmt(cs)} ₪</b></div><div style="text-align:end"><span>${t('goldTotal')}</span><b>${fmt(total())} ₪</b></div></div><div class="bar ${budgetMax() && counted() > budgetMax() ? 'bad' : ''}"><i style="width:${budgetMax() ? Math.min(100, counted() / budgetMax() * 100) : 0}%"></i></div><button type="button" class="gbtn" data-next>${t('next')}</button></div>`;
     } else if (st.step === 4) {
       f.innerHTML = `<div class="in"><button type="button" class="gbtn" id="mwa">${ic('wa')}<span>${t('shareWa')}</span></button><button type="button" class="skip" id="msave">${t('saveImg')}</button></div>`;
-      $('#mwa').onclick = async () => { if (areaGate(() => $('#mwa') && $('#mwa').click())) return; window.__ownCur = { id: 'mahr', name: t('mahrT') }; const pre = filesOK() ? null : window.open('', '_blank'); toast(t('prepCard')); let f = null; try { f = await saveImage(1) } catch (e) { } await sendShop(cardText(), [f], pre) };
+      $('#mwa').onclick = async () => { if (areaGate(() => $('#mwa') && $('#mwa').click())) return;
+        /* v49: كل قطعة في المهر تظهر باسمها في إحصائيات المنتجات، والطلب نفسه يُحسب مرة واحدة */
+        Object.values(st.sel).forEach(s0 => { const it0 = byId(s0.id); if (it0) own('order', 'item:' + it0.id, nm(it0), { ref: 'mahr-part', qty: 1, amount: priceOf(s0) }) });
+        window.__ownCur = { id: 'mahr', name: t('mahrT'), x: { amount: total() } }; const pre = filesOK() ? null : window.open('', '_blank'); toast(t('prepCard')); let f = null; try { f = await saveImage(1) } catch (e) { } await sendShop(cardText(), [f], pre) };
       $('#msave').onclick = saveImage;
     } else {
       f.innerHTML = `<div class="in"><button type="button" class="gbtn" data-next ${st.b === -1 ? 'disabled' : ''}>${t('next')}</button><button type="button" class="skip" data-next>${t('skip')}</button></div>`;
@@ -1352,3 +1355,5 @@ window.__yj = {
 })();
 
 /* v47 */
+
+/* v49 */
