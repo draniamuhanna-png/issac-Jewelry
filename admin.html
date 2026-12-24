@@ -59,6 +59,25 @@ td.n{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.pn{mi
 .demo{display:flex;gap:8px;flex-wrap:wrap}
 .upd{color:var(--mut);font-size:12px;display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:10px}
 .upd button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700}
+.kpi.clk{cursor:pointer;text-align:start;font:inherit;color:inherit;width:100%}.kpi.clk em{font-style:normal;font-size:11px;opacity:.75;float:left}.kpi.clk:hover{filter:brightness(1.1)}.kpi.hi.clk{color:#fff}
+button.topc{font:inherit;color:inherit;text-align:start;cursor:pointer;width:100%}button.topc:hover{border-color:var(--gold)}
+.pth{width:38px;height:38px;border-radius:10px;overflow:hidden;flex:none;display:grid;place-items:center;background:#f3ead8;color:var(--gold2);font-style:normal;border:1px solid var(--line)}.pth img{width:100%;height:100%;object-fit:cover;display:block}.pth.big{width:46px;height:46px;border-radius:12px}
+.pnr{display:flex}.pnb{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:start;min-width:0}button.pnb{cursor:pointer}button.pnb:hover b{color:var(--gold2);text-decoration:underline}
+td.lc{font-size:13px;white-space:nowrap}.loc{display:inline-flex;align-items:center;gap:4px;font-weight:700}.loc small{color:var(--mut);font-weight:400}small.ar{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+h2 svg,th svg{vertical-align:-1px}
+tr.clk{cursor:pointer}tr.clk:hover td{background:#faf6ee}
+td.vl div{white-space:nowrap;font-size:13px}td.vl small{color:var(--mut)}
+body.lock{overflow:hidden}
+.mdl{position:fixed;inset:0;z-index:30;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px}
+.mbox{background:var(--bg);width:min(900px,100%);max-height:92vh;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0006}
+.mhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--dark);color:#fff}.mhd b{font-size:16px;font-weight:800}.mx{border:0;background:#ffffff22;color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;flex:none}
+.mbd{padding:14px 16px 18px;overflow:auto}.mbd .h3{font-size:15px;font-weight:800;margin:16px 0 6px;display:flex;align-items:center;gap:6px}
+.mbd table{background:var(--card);border-radius:12px}
+.dchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.dchips button{flex:none}
+.kpis.sm{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.kpis.sm .kpi b{font-size:22px}
+.pvm .mbox{width:min(460px,100%);height:92vh}.pvm .mbd{flex:1;display:flex;flex-direction:column;padding:10px}.pvw{flex:1;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line)}.pvw iframe{width:100%;height:100%;border:0;display:block}
+.exd{display:grid;grid-template-columns:1fr 1fr;gap:10px}.exd[hidden]{display:none}.f input[type=date]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;font-size:15px}
+@media(max-width:560px){.mdl{padding:0;align-items:flex-end}.mbox{max-height:94vh;border-radius:20px 20px 0 0}.pvm .mbox{height:94vh}}
 </style>
 </head>
 <body>
@@ -99,15 +118,29 @@ function fresh() {
     .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error('expired'); auth.access_token = j.access_token; auth.refresh_token = j.refresh_token; auth.exp = Date.now() + (j.expires_in || 3600) * 1000 - 60000; ls.set(K_AUTH, JSON.stringify(auth)) }) })
     .catch(function () { auth = null; ls.del(K_AUTH); throw new Error('login') });
 }
-function events(since) {
-  if (!LIVE) { var a = jget('own-ev-' + SID, []); return Promise.resolve(a.filter(function (e) { return !since || e.created_at >= since })) }
+var COLS0 = 'kind,product,pname,vid,ref,qty,amount,dev,created_at', COLS = COLS0 + ',vis,tz,country,city,area,dur,last_at', NEWDB = true;
+function events(since, until) {
+  if (!LIVE) { var a = jget('own-ev-' + SID, []); return Promise.resolve(a.filter(function (e) { return (!since || e.created_at >= since) && (!until || e.created_at < until) })) }
   var out = [], step = 1000;
   function page(from) {
-    var q = URL0 + '/rest/v1/site_events?select=kind,product,pname,vid,ref,qty,amount,dev,created_at&site=eq.' + encodeURIComponent(SID) + (since ? '&created_at=gte.' + encodeURIComponent(since) : '') + '&order=id.asc';
-    return fetch(q, { headers: hdr({ Range: from + '-' + (from + step - 1), 'Range-Unit': 'items' }) }).then(function (r) { if (r.status === 401) throw new Error('login'); if (!r.ok) throw new Error('db'); return r.json() })
-      .then(function (j) { out = out.concat(j); return j.length === step && out.length < 200000 ? page(from + step) : out });
+    var q = URL0 + '/rest/v1/site_events?select=' + (NEWDB ? COLS : COLS0) + '&site=eq.' + encodeURIComponent(SID) + (since ? '&created_at=gte.' + encodeURIComponent(since) : '') + (until ? '&created_at=lt.' + encodeURIComponent(until) : '') + '&order=id.asc';
+    return fetch(q, { headers: hdr({ Range: from + '-' + (from + step - 1), 'Range-Unit': 'items' }) }).then(function (r) {
+      if (r.status === 401) throw new Error('login');
+      if (r.status === 400 && NEWDB && from === 0) { NEWDB = false; return null } /* القاعدة لم يُشغَّل عليها تحديث v47 بعد */
+      if (!r.ok) throw new Error('db'); return r.json() })
+      .then(function (j) { if (j === null) return page(0); out = out.concat(j); return j.length === step && out.length < 200000 ? page(from + step) : out });
   }
   return fresh().then(function () { return page(0) });
+}
+/* أول زيارة لكل جهاز قبل بداية الفترة: الجهاز «عائد» إن زار قبل ذلك اليوم، مهما كانت الفترة المختارة */
+function firstSeen(since) {
+  if (!since) return Promise.resolve({});
+  if (!LIVE) { var m = {}; jget('own-ev-' + SID, []).forEach(function (e) { if (e.kind === 'visit' && e.vid && e.created_at < since && (!m[e.vid] || e.created_at < m[e.vid])) m[e.vid] = e.created_at }); return Promise.resolve(m) }
+  var map = function (j) { var m = {}; (j || []).forEach(function (r) { if (r.vid && (!m[r.vid] || r.first_at < m[r.vid] || r.created_at < m[r.vid])) m[r.vid] = r.first_at || r.created_at }); return m };
+  return fresh().then(function () { return fetch(URL0 + '/rest/v1/rpc/site_first_seen', { method: 'POST', headers: hdr(), body: JSON.stringify({ p_site: SID, p_before: since }) }) })
+    .then(function (r) { if (r.ok) return r.json().then(map);
+      return fetch(URL0 + '/rest/v1/site_events?select=vid,created_at&site=eq.' + encodeURIComponent(SID) + '&kind=eq.visit&created_at=lt.' + encodeURIComponent(since) + '&order=created_at.asc&limit=20000', { headers: hdr() }).then(function (r2) { return r2.ok ? r2.json().then(map) : {} }) })
+    .catch(function () { return {} });
 }
 var setCache = null;
 function getSettings() {
@@ -151,61 +184,219 @@ var RANGES = [[1, 'اليوم'], [7, '7 أيام'], [30, '30 يوماً'], [90, 
 var SRC = { direct: 'مباشر', link: 'رابط مشاركة', instagram: 'إنستغرام', facebook: 'فيسبوك', whatsapp: 'واتساب', telegram: 'تيليجرام', tiktok: 'تيك توك', google: 'جوجل' };
 function dayKey(d) { var x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') }
 function sinceIso(n) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (n - 1)); return d.toISOString() }
-function pName(id, fallback) { var p = (O.products || []).filter(function (x) { return x.id === id })[0]; return (p && nm(p.name)) || fallback || id }
+function prod(id) { return (O.products || []).filter(function (x) { return x.id === id })[0] || null }
+function pName(id, fallback) { var p = prod(id); return (p && nm(p.name)) || fallback || id }
+var PIN = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
+/* الموقع التقريبي: من المنطقة الزمنية لجهاز الزائر (غزة/الضفة) ومن الدولة التي يعرفها الخادم. ليس عنواناً دقيقاً */
+var RGN = null; try { RGN = new Intl.DisplayNames(['ar'], { type: 'region' }) } catch (e) { }
+var CNT = { PS: 'فلسطين', IL: 'الداخل المحتل', EG: 'مصر', JO: 'الأردن', SA: 'السعودية', AE: 'الإمارات', KW: 'الكويت', QA: 'قطر', TR: 'تركيا', US: 'أمريكا', GB: 'بريطانيا', DE: 'ألمانيا' };
+function locOf(e) {
+  if (!e) return ''; var tz = e.tz || '', c = String(e.country || '').toUpperCase();
+  if (tz === 'Asia/Gaza') return 'غزة'; if (tz === 'Asia/Hebron') return 'الضفة الغربية';
+  if (c && c !== 'XX' && c !== 'T1') { var n = CNT[c] || (RGN ? RGN.of(c) : c); return n + (e.city ? ' · ' + e.city : '') }
+  if (tz) return tz.split('/').pop().replace(/_/g, ' ');
+  return '';
+}
+function fmtDur(s) { if (s == null) return 'غير معروف'; s = Math.round(s); if (s < 60) return 'أقل من دقيقة'; var m = Math.round(s / 60); if (m < 60) return m + ' د'; var h = Math.floor(m / 60), r = m % 60; return h + ' س' + (r ? ' ' + r + ' د' : '') }
+function tm(s) { return new Date(s).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) }
+function dn(d) { var p = d.split('-'); return +p[2] + '/' + +p[1] }
+function dnFull(d) { var p = d.split('-'); return +p[2] + '/' + +p[1] + '/' + p[0] }
+function devName(d) { d = String(d || ''); var p = d.split('|'); return p[1] || (p[0] === 'd' ? 'كمبيوتر' : p[0] === 'm' ? 'جوال' : 'غير معروف') }
+var LAST = null;
 function stats() {
   $('#out').hidden = !LIVE;
-  shell('<div class="chips">' + RANGES.map(function (r) { return '<button data-rg="' + r[0] + '" class="' + (r[0] === range ? 'on' : '') + '">' + r[1] + '</button>' }).join('') + '</div><div id="st"><p class="empty">جارٍ التحميل…</p></div>');
+  shell('<div class="chips">' + RANGES.map(function (r) { return '<button data-rg="' + r[0] + '" class="' + (r[0] === range ? 'on' : '') + '">' + r[1] + '</button>' }).join('') + '</div><div id="st"><p class="empty">جارٍ التحميل…</p></div>' + exportCard());
   app.querySelectorAll('[data-rg]').forEach(function (b) { b.onclick = function () { range = +b.dataset.rg; stats() } });
-  events(sinceIso(range)).then(draw).catch(function (e) { if (e.message === 'login') return loginView('انتهت الجلسة، ادخل مرة أخرى.'); $('#st').innerHTML = '<p class="empty">تعذّر تحميل البيانات. تأكد من الاتصال ثم حدّث الصفحة.</p>' });
+  wireExport();
+  var since = sinceIso(range);
+  Promise.all([events(since), firstSeen(since)]).then(function (r) { LAST = analyze(r[0], r[1]); draw(LAST) }).catch(function (e) { if (e.message === 'login') return loginView('انتهت الجلسة، ادخل مرة أخرى.'); $('#st').innerHTML = '<p class="empty">تعذّر تحميل البيانات. تأكد من الاتصال ثم حدّث الصفحة.</p>' });
 }
-function draw(ev) {
-  var V = {}, vis = 0, P = {}, by = { view: 0, share: 0, order: 0, contact: 0 }, amt = 0, src = {}, dev = {}, days = {}, VD = {}, VT = {}, VN = {}, nV = 0;
+/* تحليل الأحداث: زيارات كل جهاز في كل يوم (الوقت، المدة، الموقع)، والمنتجات (المشاهدة، المشاركة، الطلب، الموقع، منطقة الطلب) */
+function analyze(ev, fs) {
+  var A = { ev: ev, V: {}, vis: 0, P: {}, by: { view: 0, share: 0, order: 0, contact: 0 }, amt: 0, src: {}, dev: {}, days: {}, VD: {}, VT: {}, VN: {}, VL: {}, FS: {}, RT: {}, nV: 0, orders: [], dur: 0, durN: 0 };
+  ev.forEach(function (e) { if (e.kind === 'visit' && e.vid && (!A.FS[e.vid] || e.created_at < A.FS[e.vid])) A.FS[e.vid] = e.created_at });
+  Object.keys(fs || {}).forEach(function (v) { if (A.FS[v] && fs[v] < A.FS[v]) A.FS[v] = fs[v] });
   ev.forEach(function (e) {
-    var dk = dayKey(e.created_at); days[dk] = days[dk] || { v: {}, o: 0 };
-    if (e.kind === 'visit') { vis++; V[e.vid] = 1; days[dk].v[e.vid] = 1; var s = e.ref || 'direct'; src[s] = (src[s] || 0) + 1; VT[e.vid] = devName(e.dev); if (!VN[e.vid]) VN[e.vid] = ++nV;
-      var x = (VD[dk] = VD[dk] || {})[e.vid] = VD[dk][e.vid] || { n: 0, a: e.created_at, b: e.created_at }; x.n++; if (e.created_at < x.a) x.a = e.created_at; if (e.created_at > x.b) x.b = e.created_at; return }
-    if (by[e.kind] != null) by[e.kind]++;
-    if (e.kind === 'order') { days[dk].o++; amt += +e.amount || 0 }
+    var dk = dayKey(e.created_at); A.days[dk] = A.days[dk] || { v: {}, o: 0 };
+    var L = locOf(e);
+    if (e.kind === 'visit') { A.vis++; A.V[e.vid] = 1; A.days[dk].v[e.vid] = 1; var s = e.ref || 'direct'; A.src[s] = (A.src[s] || 0) + 1; A.VT[e.vid] = devName(e.dev); if (!A.VN[e.vid]) A.VN[e.vid] = ++A.nV; if (L) A.VL[e.vid] = L;
+      var x = (A.VD[dk] = A.VD[dk] || {})[e.vid] = A.VD[dk][e.vid] || { n: 0, a: e.created_at, b: e.created_at, list: [], dur: 0, kn: 0 };
+      var end = e.last_at && e.last_at > e.created_at ? e.last_at : e.created_at;
+      x.n++; if (e.created_at < x.a) x.a = e.created_at; if (end > x.b) x.b = end; x.list.push({ a: e.created_at, b: end, dur: e.dur == null ? null : +e.dur, ref: e.ref, loc: L });
+      if (e.dur != null) { x.dur += +e.dur; x.kn++; A.dur += +e.dur; A.durN++ }
+      if (A.FS[e.vid] && dayKey(A.FS[e.vid]) < dk) A.RT[e.vid] = 1; return }
+    if (e.vid && L && !A.VL[e.vid]) A.VL[e.vid] = L;
+    if (A.by[e.kind] != null) A.by[e.kind]++;
+    if (e.kind === 'order') { A.days[dk].o++; A.amt += +e.amount || 0; A.orders.push(e) }
     if (!e.product || e.kind === 'contact') return;
-    var p = P[e.product] = P[e.product] || { id: e.product, name: e.pname, view: 0, share: 0, order: 0, qty: 0, amount: 0, link: 0 };
-    if (e.pname) p.name = e.pname; p[e.kind]++; if (e.kind === 'order') { p.qty += +e.qty || 1; p.amount += +e.amount || 0 } if (e.kind === 'view' && e.ref === 'link') p.link++;
+    var p = A.P[e.product] = A.P[e.product] || { id: e.product, name: e.pname, view: 0, share: 0, order: 0, qty: 0, amount: 0, link: 0, loc: {}, area: {} };
+    if (e.pname) p.name = e.pname; p[e.kind]++; if (e.kind === 'order') { p.qty += +e.qty || 1; p.amount += +e.amount || 0; if (e.area) p.area[e.area] = (p.area[e.area] || 0) + 1 } if (e.kind === 'view' && e.ref === 'link') p.link++;
+    var LL = A.VL[e.vid] || L || ''; if (LL && (e.kind === 'view' || e.kind === 'order')) p.loc[LL] = (p.loc[LL] || 0) + 1;
   });
-  Object.keys(VT).forEach(function (v) { dev[VT[v]] = (dev[VT[v]] || 0) + 1 });
-  var ret = Object.keys(V).filter(function (v) { return Object.keys(VD).filter(function (d) { return VD[d][v] }).length > 1 }), RT = {}; ret.forEach(function (v) { RT[v] = 1 });
-  var nv = Object.keys(V).length, list = Object.keys(P).map(function (k) { return P[k] });
-  (O.products || []).forEach(function (x) { if (!P[x.id]) list.push({ id: x.id, name: nm(x.name), view: 0, share: 0, order: 0, qty: 0, amount: 0, link: 0 }) });
-  list.sort(function (a, b) { return b.order - a.order || b.view - a.view || b.share - a.share });
+  Object.keys(A.VT).forEach(function (v) { A.dev[A.VT[v]] = (A.dev[A.VT[v]] || 0) + 1 });
+  A.list = Object.keys(A.P).map(function (k) { return A.P[k] });
+  (O.products || []).forEach(function (x) { if (!A.P[x.id]) A.list.push({ id: x.id, name: nm(x.name), view: 0, share: 0, order: 0, qty: 0, amount: 0, link: 0, loc: {}, area: {} }) });
+  A.list.sort(function (a, b) { return b.order - a.order || b.view - a.view || b.share - a.share });
+  return A;
+}
+function topOf(o) { var ks = Object.keys(o || {}), t = 0, b = null; ks.forEach(function (k) { t += o[k]; if (!b || o[k] > o[b]) b = k }); return b ? { k: b, p: Math.round(o[b] / t * 100), n: ks.length } : null }
+function thumb(id, cls) { var p = prod(id); return '<span class="pth' + (cls ? ' ' + cls : '') + '">' + (p && p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : '<i>◆</i>') + '</span>' }
+function canOpen(id) { var p = prod(id); return !!(p && p.link) }
+function draw(A) {
+  var list = A.list, nv = Object.keys(A.V).length, ret = Object.keys(A.RT);
   var best = function (k) { var x = list.slice().sort(function (a, b) { return b[k] - a[k] })[0]; return x && x[k] ? x : null };
   var bo = best('order'), bs = best('share'), bv = best('view');
-  var kp = function (l, v, s, hi) { return '<div class="kpi' + (hi ? ' hi' : '') + '"><span>' + l + '</span><b>' + v + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>' };
-  var tc = function (ic, l, x, k, u) { return '<div class="topc"><i>' + ic + '</i><div><span>' + l + '</span><b>' + (x ? esc(pName(x.id, x.name)) : '—') + '</b><small>' + (x ? fmt(x[k]) + ' ' + u : 'لا بيانات بعد') + '</small></div></div>' };
+  var kp = function (l, v, s, hi, id) { return '<' + (id ? 'button type="button" id="' + id + '"' : 'div') + ' class="kpi' + (hi ? ' hi' : '') + (id ? ' clk' : '') + '"><span>' + l + (id ? ' <em>تفاصيل ‹</em>' : '') + '</span><b>' + v + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</' + (id ? 'button' : 'div') + '>' };
+  var tc = function (ic, l, x, k, u) { var ok = x && canOpen(x.id); return '<' + (ok ? 'button type="button" data-pv="' + esc(x.id) + '"' : 'div') + ' class="topc' + (ok ? ' clk' : '') + '">' + (x ? thumb(x.id, 'big') : '<i>' + ic + '</i>') + '<div><span>' + l + '</span><b>' + (x ? esc(pName(x.id, x.name)) : '—') + '</b><small>' + (x ? fmt(x[k]) + ' ' + u : 'لا بيانات بعد') + (ok ? ' · معاينة' : '') + '</small></div></' + (ok ? 'button' : 'div') + '>' };
   var mx = Math.max.apply(null, list.map(function (p) { return p.view }).concat([1]));
+  var locCell = function (p) { var a = topOf(p.loc), b = topOf(p.area); if (!a && !b) return '<span style="color:var(--mut)">—</span>';
+    return (a ? '<span class="loc">' + PIN + esc(a.k) + (a.n > 1 ? ' <small>' + a.p + '%</small>' : '') + '</span>' : '') + (b ? '<small class="ar">منطقة الطلب: ' + esc(b.k) + (b.n > 1 ? ' ' + b.p + '%' : '') + '</small>' : '') };
   var h = '<div class="upd"><span>آخر تحديث ' + new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + '</span><button id="rf">تحديث</button></div>' +
-    '<div class="kpis">' + kp('الزوار', fmt(nv), 'أجهزة مختلفة · ' + fmt(vis) + ' زيارة' + (ret.length ? ' · ' + fmt(ret.length) + ' عائد' : ''), 1) + kp(LB.view, fmt(by.view), LB.viewS) + kp('المشاركات', fmt(by.share), 'ضغطات زر المشاركة') + kp(LB.order, fmt(by.order), LB.orderS + (amt ? ' · ≈ ₪' + fmt(amt) : '')) + kp('تواصل واتساب', fmt(by.contact), 'ضغطات أرقام واتساب') + '</div>' +
+    (LIVE && !NEWDB ? '<div class="note">قاعدة البيانات تحتاج تحديث v47 حتى تظهر مدة الزيارة والموقع ومنطقة الطلب. انسخيه من الاستوديو وشغّليه مرة واحدة.</div>' : '') +
+    '<div class="kpis">' + kp('الزوار', fmt(nv), 'أجهزة مختلفة · ' + fmt(A.vis) + ' زيارة' + (ret.length ? ' · ' + fmt(ret.length) + ' عائد' : '') + (A.durN ? ' · ' + fmtDur(A.dur) : ''), 1, 'kv') + kp(LB.view, fmt(A.by.view), LB.viewS) + kp('المشاركات', fmt(A.by.share), 'ضغطات زر المشاركة') + kp(LB.order, fmt(A.by.order), LB.orderS + (A.amt ? ' · ≈ ₪' + fmt(A.amt) : '')) + kp('تواصل واتساب', fmt(A.by.contact), 'ضغطات أرقام واتساب') + '</div>' +
     '<div class="tops">' + tc('★', 'الأكثر طلباً', bo, 'order', 'طلب') + tc('↗', 'الأكثر انتشاراً', bs, 'share', 'مشاركة') + tc('◉', 'الأكثر مشاهدة', bv, 'view', 'مشاهدة') + '</div>' +
-    '<section class="card"><h2>الزوار يومياً</h2><p class="s">عدد الأجهزة التي فتحت الموقع في كل يوم، والنقاط عدد الطلبات. الجهاز نفسه يُحسب مرة واحدة في اليوم.</p>' + chart(days) + '</section>' +
-    '<section class="card"><h2>' + LB.prod + '</h2><p class="s">' + LB.prodS + '</p>' + (list.length ? '<div class="tscroll"><table><tr><th>المنتج</th><th>مشاهدة</th><th>مشاركة</th><th>طلب</th><th>نسبة الطلب</th></tr>' +
-      list.slice(0, showAll ? list.length : 12).map(function (p) { return '<tr><td class="pn"><b>' + esc(pName(p.id, p.name)) + '</b><div class="bar"><i style="width:' + Math.round(p.view / mx * 100) + '%"></i></div></td><td class="n">' + fmt(p.view) + (p.link ? ' <small style="color:var(--mut)">(' + fmt(p.link) + ' من روابط)</small>' : '') + '</td><td class="n">' + fmt(p.share) + '</td><td class="n">' + fmt(p.order) + (p.qty > p.order ? ' <small style="color:var(--mut)">(' + fmt(p.qty) + ' قطعة)</small>' : '') + '</td><td class="n">' + (p.view ? Math.round(p.order / p.view * 100) + '%' : '—') + '</td></tr>' }).join('') + '</table></div>' + (list.length > 12 ? '<button class="more" id="all">' + (showAll ? 'عرض أقل' : 'عرض كل المنتجات (' + list.length + ')') + '</button>' : '') : '<p class="empty">لا توجد بيانات منتجات في هذه الفترة.</p>') + '</section>' +
-    '<div class="tops" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><section class="card" style="margin:0"><h2>من أين جاء الزوار</h2><div class="rows">' + rowsOf(src, function (k) { return SRC[k] || k }) + '</div></section>' +
-    '<section class="card" style="margin:0"><h2>الأجهزة</h2><p class="s">نوع الجهاز كما يذكره المتصفح، وكل جهاز يُحسب مرة.</p><div class="rows">' + rowsOf(dev) + '</div></section></div>' + devDays(VD, VT, VN, RT) +
+    '<section class="card"><h2>الزوار يومياً</h2><p class="s">عدد الأجهزة التي فتحت الموقع في كل يوم، والنقاط عدد الطلبات. اضغط على أي يوم لتفاصيله.</p>' + chart(A.days) + '</section>' +
+    '<section class="card"><h2>' + LB.prod + '</h2><p class="s">' + LB.prodS + (BIO ? '' : ' اضغط على الصورة أو الاسم لمعاينة المنتج (لا تُحسب زيارة).') + '</p>' + (list.length ? '<div class="tscroll"><table><tr><th>المنتج</th><th>مشاهدة</th><th>مشاركة</th><th>طلب</th><th>نسبة الطلب</th><th>' + PIN + ' الموقع</th></tr>' +
+      list.slice(0, showAll ? list.length : 12).map(function (p) { var ok = canOpen(p.id); return '<tr><td class="pn"><div class="pnr">' + (ok ? '<button type="button" class="pnb" data-pv="' + esc(p.id) + '">' : '<div class="pnb">') + thumb(p.id) + '<b>' + esc(pName(p.id, p.name)) + '</b>' + (ok ? '</button>' : '</div>') + '</div><div class="bar"><i style="width:' + Math.round(p.view / mx * 100) + '%"></i></div></td><td class="n">' + fmt(p.view) + (p.link ? ' <small style="color:var(--mut)">(' + fmt(p.link) + ' من روابط)</small>' : '') + '</td><td class="n">' + fmt(p.share) + '</td><td class="n">' + fmt(p.order) + (p.qty > p.order ? ' <small style="color:var(--mut)">(' + fmt(p.qty) + ' قطعة)</small>' : '') + '</td><td class="n">' + (p.view ? Math.round(p.order / p.view * 100) + '%' : '—') + '</td><td class="lc">' + locCell(p) + '</td></tr>' }).join('') + '</table></div>' +
+      (list.length > 12 ? '<button class="more" id="all">' + (showAll ? 'عرض أقل' : 'عرض كل ' + LB.prod + ' (' + list.length + ')') + '</button>' : '') : '<p class="empty">لا بيانات بعد</p>') + '</section>' +
+    '<div class="tops" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><section class="card" style="margin:0"><h2>من أين جاء الزوار</h2><div class="rows">' + rowsOf(A.src, function (k) { return SRC[k] || k }) + '</div></section>' +
+    '<section class="card" style="margin:0"><h2>' + PIN + ' مواقع الزوار (تقريبي)</h2><p class="s">من إعدادات جهاز الزائر وشبكته. ليس عنواناً دقيقاً.</p><div class="rows">' + rowsOf(countBy(A.VL, Object.keys(A.V)), null, 'غير معروف') + '</div></section>' +
+    '<section class="card" style="margin:0"><h2>الأجهزة</h2><p class="s">نوع الجهاز كما يذكره المتصفح، وكل جهاز يُحسب مرة.</p><div class="rows">' + rowsOf(A.dev) + '</div></section></div>' + devDays(A) +
     (LIVE ? '' : '<section class="card"><h2>بيانات التجربة</h2><p class="s">لعرض اللوحة على العميل: أضيفي أرقاماً تجريبية لآخر 30 يوماً، ثم امسحيها قبل التسليم.</p><div class="demo"><button class="btn ghost" id="dmo">إضافة بيانات تجريبية</button><button class="btn ghost" id="dclr">مسح بيانات التجربة</button></div></section>');
   $('#st').innerHTML = h;
-  $('#rf').onclick = stats; if ($('#alld')) $('#alld').onclick = function () { showDev = !showDev; draw(ev) }; if ($('#all')) $('#all').onclick = function () { showAll = !showAll; draw(ev) };
+  $('#rf').onclick = stats; if ($('#alld')) $('#alld').onclick = function () { showDev = !showDev; draw(A) }; if ($('#all')) $('#all').onclick = function () { showAll = !showAll; draw(A) };
+  $('#kv').onclick = function () { dayPop(A) };
+  $('#st').querySelectorAll('[data-day]').forEach(function (r) { r.addEventListener('click', function () { dayPop(A, r.getAttribute('data-day')) }) });
   if ($('#dmo')) { $('#dmo').onclick = function () { demoFill(); stats(); toast('أُضيفت بيانات تجريبية') }; $('#dclr').onclick = function () { ls.del('own-ev-' + SID); ls.del('own-day-' + SID); ls.del('own_last_' + SID); document.cookie = 'own_last_' + SID + '=; max-age=0; path=/'; stats(); toast('مُسحت بيانات التجربة') } }
 }
-function devName(d) { d = String(d || ''); var p = d.split('|'); return p[1] || (p[0] === 'd' ? 'كمبيوتر' : 'جوال') }
+function countBy(map, keys) { var o = {}; keys.forEach(function (k) { var v = map[k] || 'غير معروف'; o[v] = (o[v] || 0) + 1 }); return o }
 var showDev = false;
-function devDays(VD, VT, VN, RT) {
-  var ds = Object.keys(VD).sort().reverse(), rows = [];
-  ds.forEach(function (d) { Object.keys(VD[d]).sort(function (a, b) { return VD[d][b].n - VD[d][a].n }).forEach(function (v) { rows.push([d, v, VD[d][v]]) }) });
-  if (!rows.length) return '';
-  var tm = function (s) { return new Date(s).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) }, dn = function (d) { var p = d.split('-'); return +p[2] + '/' + +p[1] };
-  var lim = showDev ? rows.length : 25, last = '';
-  return '<section class="card"><h2>زيارات كل جهاز يومياً</h2><p class="s">كل سطر جهاز واحد في يوم واحد، بلا أي بيانات شخصية. الزيارة = فتح الموقع بعد غياب نصف ساعة أو أكثر. «عائد» = زار في أكثر من يوم.</p><div class="tscroll"><table><tr><th>اليوم</th><th>الجهاز</th><th>الزيارات</th><th>الوقت</th></tr>' +
-    rows.slice(0, lim).map(function (r) { var nd = r[0] !== last; last = r[0]; return '<tr><td class="n">' + (nd ? dn(r[0]) : '') + '</td><td><b>جهاز ' + VN[r[1]] + '</b> <small style="color:var(--mut)">' + esc(VT[r[1]] || '') + '</small>' + (RT[r[1]] ? ' <span class="tag g">عائد</span>' : '') + '</td><td class="n">' + r[2].n + '</td><td class="n" style="font-weight:400;color:var(--mut)">' + (r[2].n > 1 ? tm(r[2].a) + ' – ' + tm(r[2].b) : tm(r[2].a)) + '</td></tr>' }).join('') + '</table></div>' +
+function dayRows(A, only) {
+  var ds = Object.keys(A.VD).sort().reverse(), rows = [];
+  ds.forEach(function (d) { if (only && d !== only) return; Object.keys(A.VD[d]).sort(function (a, b) { return A.VD[d][a].a < A.VD[d][b].a ? 1 : -1 }).forEach(function (v) { rows.push([d, v, A.VD[d][v]]) }) });
+  return rows;
+}
+function totDur(x) { return x.kn ? fmtDur(x.dur) + (x.kn < x.n ? ' <small style="color:var(--mut)">+ زيارة غير معروفة</small>' : '') : 'غير معروف' }
+function isRet(A, v, d) { return !!(A.FS[v] && dayKey(A.FS[v]) < d) }
+function devCell(A, v, d) { return '<b>جهاز ' + A.VN[v] + '</b> <small style="color:var(--mut)">' + esc(A.VT[v] || '') + '</small>' + (isRet(A, v, d) ? ' <span class="tag g">عائد</span>' : '') }
+function devDays(A) {
+  var rows = dayRows(A); if (!rows.length) return '';
+  var lim = showDev ? rows.length : 25;
+  return '<section class="card"><h2>زيارات كل جهاز يومياً</h2><p class="s">كل سطر جهاز واحد في يوم واحد، بلا أي بيانات شخصية. الزيارة = فتح الموقع بعد غياب نصف ساعة أو أكثر. الوقت من أول فتح إلى آخر نشاط. المدة = وقت الموقع ظاهراً أمام الزائر. «عائد» = زار في يوم سابق.</p><div class="tscroll"><table><tr><th>اليوم</th><th>الجهاز</th><th>' + PIN + ' الموقع</th><th>الزيارات</th><th>الوقت</th><th>المدة</th></tr>' +
+    rows.slice(0, lim).map(function (r) { var x = r[2]; return '<tr class="clk" data-day="' + r[0] + '"><td class="n">' + dn(r[0]) + '</td><td>' + devCell(A, r[1], r[0]) + '</td><td class="lc">' + esc(A.VL[r[1]] || '—') + '</td><td class="n">' + x.n + '</td><td class="n" style="font-weight:400;color:var(--mut)">' + (x.b > x.a && tm(x.b) !== tm(x.a) ? tm(x.a) + ' – ' + tm(x.b) : tm(x.a)) + '</td><td class="n">' + totDur(x) + '</td></tr>' }).join('') + '</table></div>' +
     (rows.length > 25 ? '<button class="more" id="alld">' + (showDev ? 'عرض أقل' : 'عرض الكل (' + rows.length + ')') + '</button>' : '') + '</section>';
 }
-function rowsOf(o, lab) { var ks = Object.keys(o).filter(function (k) { return o[k] > 0 }).sort(function (a, b) { return o[b] - o[a] }), t = ks.reduce(function (a, k) { return a + o[k] }, 0);
+/* نافذة تفاصيل الزوار اليومية: الأجهزة، كل زيارة بوقتها ومدتها، والموقع */
+function dayPop(A, d) {
+  var ds = Object.keys(A.VD).sort().reverse(); if (!ds.length) return toast('لا زيارات في هذه الفترة');
+  d = d && A.VD[d] ? d : ds[0];
+  var rows = dayRows(A, d), D = A.VD[d], nv = rows.length, nvis = 0, sd = 0, kn = 0, rt = 0;
+  rows.forEach(function (r) { nvis += r[2].n; sd += r[2].dur; kn += r[2].kn; if (isRet(A, r[1], d)) rt++ });
+  var locs = countBy(A.VL, Object.keys(D)), od = A.orders.filter(function (e) { return dayKey(e.created_at) === d });
+  var body = '<div class="chips dchips">' + ds.map(function (k) { return '<button data-pd="' + k + '" class="' + (k === d ? 'on' : '') + '">' + dn(k) + '</button>' }).join('') + '</div>' +
+    '<div class="kpis sm"><div class="kpi"><span>التاريخ</span><b style="font-size:18px">' + dnFull(d) + '</b></div><div class="kpi"><span>الأجهزة</span><b>' + nv + '</b>' + (rt ? '<small>' + rt + ' عائد</small>' : '') + '</div><div class="kpi"><span>الزيارات</span><b>' + nvis + '</b></div><div class="kpi"><span>مجموع المدة</span><b style="font-size:18px">' + (kn ? fmtDur(sd) : 'غير معروف') + '</b></div><div class="kpi"><span>الطلبات</span><b>' + od.length + '</b></div></div>' +
+    '<h3 class="h3">' + PIN + ' المواقع (تقريبي)</h3><div class="rows">' + rowsOf(locs, null, 'غير معروف') + '</div>' +
+    '<h3 class="h3">الأجهزة وزياراتها</h3><div class="tscroll"><table><tr><th>الجهاز</th><th>' + PIN + ' الموقع</th><th>الزيارات (الوقت · المدة)</th><th>مجموع اليوم</th></tr>' +
+    rows.map(function (r) { var x = r[2]; return '<tr><td>' + devCell(A, r[1], r[0]) + '</td><td class="lc">' + esc(A.VL[r[1]] || '—') + '</td><td class="vl">' + x.list.slice().sort(function (a, b) { return a.a < b.a ? -1 : 1 }).map(function (z) { return '<div>' + tm(z.a) + (z.b > z.a && tm(z.b) !== tm(z.a) ? ' – ' + tm(z.b) : '') + ' · <b>' + fmtDur(z.dur) + '</b>' + (z.ref && z.ref !== 'direct' ? ' <small>' + esc(SRC[z.ref] || z.ref) + '</small>' : '') + '</div>' }).join('') + '</td><td class="n">' + totDur(x) + '</td></tr>' }).join('') + '</table></div>' +
+    (od.length ? '<h3 class="h3">طلبات اليوم</h3><div class="tscroll"><table><tr><th>الوقت</th><th>المنتج</th><th>منطقة الطلب</th><th>' + PIN + ' تقريبي</th></tr>' + od.map(function (e) { return '<tr><td class="n">' + tm(e.created_at) + '</td><td>' + esc(pName(e.product, e.pname) || '—') + (+e.qty > 1 ? ' ×' + e.qty : '') + '</td><td>' + esc(e.area || '—') + '</td><td class="lc">' + esc(locOf(e) || A.VL[e.vid] || '—') + '</td></tr>' }).join('') + '</table></div>' : '');
+  var m = modal('تفاصيل الزوار · ' + dnFull(d), body);
+  m.querySelectorAll('[data-pd]').forEach(function (b) { b.onclick = function () { dayPop(A, b.dataset.pd) } });
+  var on = m.querySelector('.dchips .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function modal(title, body, cls) {
+  var o = $('#mdl'); if (o) o.remove(); o = document.createElement('div'); o.id = 'mdl'; o.className = 'mdl' + (cls ? ' ' + cls : '');
+  o.innerHTML = '<div class="mbox" role="dialog" aria-modal="true"><div class="mhd"><b>' + esc(title) + '</b><button type="button" class="mx" aria-label="إغلاق">✕</button></div><div class="mbd">' + body + '</div></div>';
+  o.addEventListener('click', function (e) { if (e.target === o || e.target.closest('.mx')) { o.remove(); document.body.classList.remove('lock') } });
+  document.body.appendChild(o); document.body.classList.add('lock'); return o;
+}
+addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#mdl')) { $('#mdl').remove(); document.body.classList.remove('lock') } });
+/* معاينة المنتج داخل اللوحة: تُفتح صفحة المنتج في الموقع نفسه دون أن تُحسب زيارة أو مشاهدة */
+window.__OWN_ADMIN = 1;
+function prodPop(id) {
+  var p = prod(id); if (!p || !p.link) return;
+  var m = modal(pName(id), '<div class="pvw"><iframe title="معاينة المنتج"></iframe></div><p class="s" style="text-align:center;margin:8px 0 0">معاينة فقط: فتح المنتج من هنا لا يُحسب زيارة ولا مشاهدة.</p>', 'pvm'), f = m.querySelector('iframe');
+  var sh = null; try { sh = O.studio && window.parent && window.parent.__ownPvHtml } catch (e) { }
+  if (sh) { f.onload = function () { try { f.contentWindow.location.hash = p.link.slice(1) } catch (e) { } f.onload = null }; f.srcdoc = sh() }
+  else f.src = 'index.html?ownpv=1' + p.link;
+}
+app.addEventListener('click', function (e) { var b = e.target.closest('[data-pv]'); if (b) prodPop(b.getAttribute('data-pv')) });
+
+/* ===== تصدير الإحصائيات إلى Excel (ملف .xlsx حقيقي، عربي ومن اليمين لليسار) ===== */
+var EXR = { n: 1, from: '', to: '' };
+function exportCard() {
+  var today = dayKey(new Date());
+  return '<section class="card" id="exc"><h2>تصدير الإحصائيات (Excel)</h2><p class="s">ملف إكسل يُحفظ على جهازك: ملخص، الأيام، المنتجات، كل الزيارات بوقتها ومدتها وموقعها، والطلبات بمنطقتها.</p>' +
+    '<div class="chips" style="margin-bottom:10px">' + [[1, 'اليوم'], [7, '7 أيام'], [30, '30 يوماً'], [0, 'من تاريخ إلى تاريخ']].map(function (r) { return '<button data-ex="' + r[0] + '" class="' + (EXR.n === r[0] ? 'on' : '') + '">' + r[1] + '</button>' }).join('') + '</div>' +
+    '<div class="exd"' + (EXR.n ? ' hidden' : '') + '><label class="f"><span>من</span><input type="date" id="exf" value="' + esc(EXR.from || dayKey(new Date(Date.now() - 6 * 864e5))) + '" max="' + today + '"></label><label class="f"><span>إلى</span><input type="date" id="ext" value="' + esc(EXR.to || today) + '" max="' + today + '"></label></div>' +
+    '<button class="btn gold wide" id="exb">تنزيل ملف Excel</button></section>';
+}
+function wireExport() {
+  var c = $('#exc'); if (!c) return;
+  c.querySelectorAll('[data-ex]').forEach(function (b) { b.onclick = function () { EXR.n = +b.dataset.ex; c.querySelectorAll('[data-ex]').forEach(function (x) { x.classList.toggle('on', x === b) }); c.querySelector('.exd').hidden = !!EXR.n } });
+  $('#exb').onclick = function () {
+    var b = this, since, until, from, to;
+    if (EXR.n) { since = sinceIso(EXR.n); from = dayKey(since); to = dayKey(new Date()); until = null }
+    else { from = $('#exf').value; to = $('#ext').value; if (!from || !to) return toast('اختر التاريخين'); if (from > to) { var t0 = from; from = to; to = t0 } EXR.from = from; EXR.to = to;
+      var f0 = new Date(from + 'T00:00:00'), t1 = new Date(to + 'T00:00:00'); t1.setDate(t1.getDate() + 1); since = f0.toISOString(); until = t1.toISOString() }
+    b.disabled = true; b.textContent = 'جارٍ تجهيز الملف…';
+    Promise.all([events(since, until), firstSeen(since)]).then(function (r) { var A = analyze(r[0], r[1]); saveBlob(xlsx(sheetsOf(A, from, to)), 'stats-' + SID + '-' + from + (to !== from ? '_' + to : '') + '.xlsx'); toast('حُفظ ملف Excel') })
+      .catch(function (e) { if (e.message === 'login') return loginView('انتهت الجلسة، ادخل مرة أخرى.'); toast('تعذّر تجهيز الملف') })
+      .then(function () { b.disabled = false; b.textContent = 'تنزيل ملف Excel' });
+  };
+}
+function saveBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href) }, 8000) }
+function mins(s) { return s == null ? 'غير معروف' : Math.round(s / 6) / 10 }
+function tmx(v) { return new Date(v).toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' }) }
+function sheetsOf(A, from, to) {
+  var nv = Object.keys(A.V).length, ret = Object.keys(A.RT).length, brand = nm(O.brand) || SID;
+  var sum = [['البند', 'القيمة'], ['الموقع', brand], ['الفترة', dnFull(from) + (to !== from ? ' — ' + dnFull(to) : '')], ['تاريخ التصدير', new Date().toLocaleString('ar-EG-u-nu-latn')],
+    ['الزوار (أجهزة مختلفة)', nv], ['الزيارات', A.vis], ['أجهزة عائدة', ret], ['مجموع مدة الزيارات (دقيقة)', A.durN ? mins(A.dur) : 'غير معروف'],
+    [LB.view, A.by.view], ['المشاركات', A.by.share], [LB.order, A.by.order], ['قيمة الطلبات التقريبية (₪)', A.amt || 0], ['تواصل واتساب', A.by.contact]];
+  var dayS = [['التاريخ', 'الأجهزة', 'الزيارات', 'أجهزة عائدة', 'مجموع المدة (دقيقة)', 'الطلبات']];
+  Object.keys(A.days).sort().forEach(function (d) { var D = A.VD[d] || {}, vs = Object.keys(D), n = 0, sd = 0, kn = 0, rt = 0; vs.forEach(function (v) { n += D[v].n; sd += D[v].dur; kn += D[v].kn; if (isRet(A, v, d)) rt++ }); dayS.push([dnFull(d), vs.length, n, rt, kn ? mins(sd) : 'غير معروف', A.days[d].o]) });
+  var prodS = [['المنتج', 'مشاهدة', 'مشاركة', 'طلب', 'عدد القطع', 'نسبة الطلب %', 'قيمة الطلبات (₪)', 'الموقع الأكثر (تقريبي)', 'منطقة الطلب الأكثر']];
+  A.list.forEach(function (p) { var a = topOf(p.loc), b = topOf(p.area); prodS.push([pName(p.id, p.name), p.view, p.share, p.order, p.qty, p.view ? Math.round(p.order / p.view * 100) : 0, p.amount || 0, a ? a.k + ' (' + a.p + '%)' : '', b ? b.k + ' (' + b.p + '%)' : '']) });
+  var visS = [['التاريخ', 'وقت الفتح', 'آخر نشاط', 'المدة (دقيقة)', 'الجهاز', 'نوع الجهاز', 'الموقع (تقريبي)', 'عائد', 'المصدر']];
+  Object.keys(A.VD).sort().forEach(function (d) { Object.keys(A.VD[d]).forEach(function (v) { A.VD[d][v].list.slice().sort(function (a, b) { return a.a < b.a ? -1 : 1 }).forEach(function (z) { visS.push([dnFull(d), tmx(z.a), tmx(z.b), mins(z.dur), 'جهاز ' + A.VN[v], A.VT[v] || '', z.loc || A.VL[v] || 'غير معروف', isRet(A, v, d) ? 'نعم' : 'لا', SRC[z.ref || 'direct'] || z.ref || '']) }) }) });
+  var ordS = [['التاريخ', 'الوقت', 'المنتج', 'الكمية', 'القيمة (₪)', 'منطقة الطلب', 'الموقع (تقريبي)', 'الجهاز']];
+  A.orders.forEach(function (e) { ordS.push([dnFull(dayKey(e.created_at)), tmx(e.created_at), pName(e.product, e.pname) || '—', +e.qty || 1, +e.amount || 0, e.area || '', locOf(e) || A.VL[e.vid] || '', e.vid && A.VN[e.vid] ? 'جهاز ' + A.VN[e.vid] : '']) });
+  return [['ملخص', sum, [30, 34]], ['الأيام', dayS, [14, 10, 10, 12, 18, 10]], [LB.prod, prodS, [34, 10, 10, 10, 10, 12, 16, 24, 22]], ['الزيارات', visS, [13, 11, 11, 13, 10, 13, 20, 8, 14]], ['الطلبات', ordS, [13, 10, 30, 8, 12, 16, 18, 10]]];
+}
+function xlsx(sheets) {
+  var X = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '') };
+  var col = function (i) { var s = ''; i++; while (i) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26) } return s };
+  var files = {};
+  files['[Content_Types].xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map(function (s, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' }).join('') + '</Types>';
+  files['_rels/.rels'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  files['xl/workbook.xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>' + sheets.map(function (s, i) { return '<sheet name="' + X(String(s[0]).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>' }).join('') + '</sheets></workbook>';
+  files['xl/_rels/workbook.xml.rels'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>' }).join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  files['xl/styles.xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF8A6A2F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment horizontal="right" vertical="center" readingOrder="2"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"><alignment horizontal="right" vertical="center" readingOrder="2"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"><alignment horizontal="right" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  sheets.forEach(function (sh, i) {
+    var rows = sh[1], w = sh[2] || [];
+    files['xl/worksheets/sheet' + (i + 1) + '.xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"' + (i ? '' : ' tabSelected="1"') + '><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      (w.length ? '<cols>' + w.map(function (x, k) { return '<col min="' + (k + 1) + '" max="' + (k + 1) + '" width="' + x + '" customWidth="1"/>' }).join('') + '</cols>' : '') + '<sheetData>' +
+      rows.map(function (r, y) { return '<row r="' + (y + 1) + '">' + r.map(function (v, x) { var ref = col(x) + (y + 1); if (v == null || v === '') return ''; if (typeof v === 'number' && isFinite(v) && y) return '<c r="' + ref + '" s="2"><v>' + v + '</v></c>'; return '<c r="' + ref + '" t="inlineStr" s="' + (y ? 0 : 1) + '"><is><t xml:space="preserve">' + X(v) + '</t></is></c>' }).join('') + '</row>' }).join('') + '</sheetData></worksheet>';
+  });
+  return zip(files);
+}
+/* ملف zip بلا ضغط (يكفي لملف إكسل) */
+function zip(files) {
+  var enc = new TextEncoder(), T = zip.T; if (!T) { T = zip.T = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0 } }
+  var crc = function (b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0 };
+  var parts = [], cen = [], off = 0, d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  var u16 = function (a, v) { a.push(v & 255, (v >>> 8) & 255) }, u32 = function (a, v) { a.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255) };
+  Object.keys(files).forEach(function (name) {
+    var nb = enc.encode(name), db = enc.encode(files[name]), c = crc(db), h = [];
+    u32(h, 0x04034b50); u16(h, 20); u16(h, 0x0800); u16(h, 0); u16(h, dt); u16(h, dd); u32(h, c); u32(h, db.length); u32(h, db.length); u16(h, nb.length); u16(h, 0);
+    parts.push(new Uint8Array(h), nb, db);
+    var e = []; u32(e, 0x02014b50); u16(e, 20); u16(e, 20); u16(e, 0x0800); u16(e, 0); u16(e, dt); u16(e, dd); u32(e, c); u32(e, db.length); u32(e, db.length); u16(e, nb.length); u16(e, 0); u16(e, 0); u16(e, 0); u16(e, 0); u32(e, 0); u32(e, off);
+    cen.push(new Uint8Array(e), nb); off += h.length + nb.length + db.length;
+  });
+  var cs = cen.reduce(function (a, b) { return a + b.length }, 0), z = []; u32(z, 0x06054b50); u16(z, 0); u16(z, 0); u16(z, Object.keys(files).length); u16(z, Object.keys(files).length); u32(z, cs); u32(z, off); u16(z, 0);
+  return new Blob(parts.concat(cen, [new Uint8Array(z)]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+function rowsOf(o, lab, unk) { var ks = Object.keys(o).filter(function (k) { return o[k] > 0 }).sort(function (a, b) { return o[b] - o[a] }), t = ks.reduce(function (a, k) { return a + o[k] }, 0);
   if (!t) return '<p class="empty">لا بيانات بعد</p>';
   return ks.slice(0, 8).map(function (k) { var p = Math.round(o[k] / t * 100); return '<div class="r"><span>' + esc(lab ? lab(k) : k) + '</span><div class="bar"><i style="width:' + p + '%"></i></div><b>' + p + '%</b></div>' }).join('') }
 function chart(days) {
@@ -215,7 +406,7 @@ function chart(days) {
   var C = getComputedStyle(document.documentElement), gd = C.getPropertyValue('--gold').trim() || '#c4a061', dk = C.getPropertyValue('--dark').trim() || '#14204a';
   var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="الزوار يومياً">';
   [0, .5, 1].forEach(function (f) { var v = Math.round(mx * f), yy = y(v); s += '<line x1="' + pl + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="#e7e1d6"/><text x="' + (pl - 6) + '" y="' + (yy + 3) + '" text-anchor="end">' + v + '</text>' });
-  out.forEach(function (x, i) { var X = pl + 4 + i * bw, h = (H - pt - pb) * x.v / mx; s += '<rect x="' + (X + bw * .15) + '" y="' + (H - pb - h) + '" width="' + bw * .7 + '" height="' + Math.max(h, x.v ? 2 : 0) + '" rx="3" fill="' + gd + '"><title>' + x.k + ': ' + x.v + ' زائر، ' + x.o + ' طلب</title></rect>';
+  out.forEach(function (x, i) { var X = pl + 4 + i * bw, h = (H - pt - pb) * x.v / mx; s += '<rect x="' + (X + bw * .15 - 2) + '" y="' + pt + '" width="' + (bw * .7 + 4) + '" height="' + (H - pt - pb) + '" fill="transparent"' + (x.v ? ' data-day="' + x.k + '" style="cursor:pointer"' : '') + '/><rect x="' + (X + bw * .15) + '" y="' + (H - pb - h) + '" width="' + bw * .7 + '" height="' + Math.max(h, x.v ? 2 : 0) + '" rx="3" fill="' + gd + '"' + (x.v ? ' data-day="' + x.k + '" style="cursor:pointer"' : '') + '><title>' + x.k + ': ' + x.v + ' زائر، ' + x.o + ' طلب</title></rect>';
     if (x.o) s += '<circle cx="' + (X + bw / 2) + '" cy="' + y(x.o) + '" r="4" fill="' + dk + '" stroke="#fff" stroke-width="1.5"/>';
     if (n <= 7 || i % Math.ceil(n / 8) === 0 || i === n - 1) s += '<text x="' + (X + bw / 2) + '" y="' + (H - 7) + '" text-anchor="middle">' + x.d.getDate() + '/' + (x.d.getMonth() + 1) + '</text>' });
   return s + '</svg><div class="leg"><span><i style="background:' + gd + '"></i>زوار</span><span><i style="background:' + dk + ';border-radius:50%"></i>طلبات</span></div>';
@@ -226,10 +417,10 @@ function demoFill() {
   for (var d = 29; d >= 0; d--) { var n = 6 + Math.round(Math.random() * 18 + (29 - d) * .5);
     for (var i = 0; i < n; i++) { var t = new Date(); t.setDate(t.getDate() - d); t.setHours(9 + Math.floor(Math.random() * 13), Math.floor(Math.random() * 60)); var iso = t.toISOString(), v = 'demo' + d + '-' + i;
       var DT = ['m|iPhone', 'm|iPhone', 'm|Samsung', 'm|Samsung', 'm|Xiaomi', 'm|Android', 'm|iPad', 'd|Windows', 'd|Mac'], vv = Math.random() < .3 ? 'demo-r' + (i % 8) : v, dv = DT[(vv.length + i) % DT.length];
-      for (var q = 0, nq = Math.random() < .2 ? 2 + Math.floor(Math.random() * 2) : 1; q < nq; q++) { var tq = new Date(t.getTime() + q * 3600000); a.push({ site: SID, kind: 'visit', vid: vv, ref: refs[Math.floor(Math.random() * refs.length)], dev: dv, created_at: tq.toISOString() }) }
+      for (var q = 0, nq = Math.random() < .2 ? 2 + Math.floor(Math.random() * 2) : 1; q < nq; q++) { var tq = new Date(t.getTime() + q * 3600000); var du = 20 + Math.floor(Math.random() * Math.random() * 1500), TZ = ['Asia/Gaza', 'Asia/Gaza', 'Asia/Gaza', 'Asia/Gaza', 'Asia/Hebron', 'Europe/Berlin', 'Asia/Riyadh'][(vv.length + i) % 7]; a.push({ site: SID, kind: 'visit', vid: vv, vis: vv + q, ref: refs[Math.floor(Math.random() * refs.length)], dev: dv, tz: TZ, dur: du, created_at: tq.toISOString(), last_at: new Date(tq.getTime() + du * 1000 * 1.3).toISOString() }) }
       ps.forEach(function (p, k) { var w = 1 / (k + 1.3); if (Math.random() < .55 * w + .1) { a.push({ site: SID, kind: 'view', product: p.id, pname: nm(p.name), vid: v, created_at: iso });
         if (Math.random() < .12) a.push({ site: SID, kind: 'share', product: p.id, pname: nm(p.name), vid: v, created_at: iso });
-        if (Math.random() < .07 * w + .02) a.push({ site: SID, kind: 'order', product: p.id, pname: nm(p.name), vid: v, qty: 1 + Math.floor(Math.random() * 2), created_at: iso }) } });
+        if (Math.random() < .07 * w + .02) { var AR = ((O.area || {}).list || []).map(function (z) { return z.ar }); a.push({ site: SID, kind: 'order', product: p.id, pname: nm(p.name), vid: v, qty: 1 + Math.floor(Math.random() * 2), area: AR.length ? AR[Math.floor(Math.random() * AR.length)] : null, tz: 'Asia/Gaza', created_at: iso }) } } });
       if (Math.random() < .08) a.push({ site: SID, kind: 'contact', vid: v, ref: 'wa', created_at: iso }) } }
   ls.set('own-ev-' + SID, JSON.stringify(a.slice(-6000)));
 }

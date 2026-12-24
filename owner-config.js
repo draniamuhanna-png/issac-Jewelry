@@ -36,141 +36,262 @@ window.OWNER = {
  "products": [
   {
    "id": "bar:plus-1g",
-   "name": "سبيكة اسحق PLUS · 1 غ"
+   "name": "سبيكة اسحق PLUS · 1 غ",
+   "img": "assets/img/ip-bar-front.webp",
+   "link": "#b=plus-1g"
   },
   {
    "id": "bar:plus-half-oz",
-   "name": "نصف أونصة اسحق PLUS · 15.55 غ"
+   "name": "نصف أونصة اسحق PLUS · 15.55 غ",
+   "img": "assets/img/ip-coin.webp",
+   "link": "#b=plus-half-oz"
   },
   {
    "id": "bar:plus-1oz",
-   "name": "أونصة اسحق PLUS · 31.1 غ"
+   "name": "أونصة اسحق PLUS · 31.1 غ",
+   "img": "assets/img/ip-oz-placeholder.webp",
+   "link": "#b=plus-1oz"
+  },
+  {
+   "id": "mahr",
+   "name": "جهّزي مهرك",
+   "img": "assets/img/welcome.jpg",
+   "link": "#m=1"
   },
   {
    "id": "item:p-phuhalgwf",
-   "name": "خاتم ملكي"
+   "name": "خاتم ملكي",
+   "img": "assets/img/u-rl0pl1s3t.jpg",
+   "link": "#p=p-phuhalgwf"
   },
   {
    "id": "item:p-kpd07gqmy",
-   "name": "سنسال ملكي"
+   "name": "سنسال ملكي",
+   "img": "assets/img/u-qorwy2bb1.jpg",
+   "link": "#p=p-kpd07gqmy"
   },
   {
    "id": "item:p-zfu7fvgm1",
-   "name": "كيس قماش فاخر"
+   "name": "كيس قماش فاخر",
+   "img": "assets/img/u-toxj9noci.jpg",
+   "link": "#p=p-zfu7fvgm1"
   },
   {
    "id": "item:p-nkhgz66zh",
-   "name": "سنسال تاريخي"
+   "name": "سنسال تاريخي",
+   "img": "assets/img/u-lp9r6lba2.jpg",
+   "link": "#p=p-nkhgz66zh"
   },
   {
    "id": "item:p-c32pbvapd",
-   "name": "خاتم الحية"
+   "name": "خاتم الحية",
+   "img": "assets/img/u-9eb4e6h5e.jpg",
+   "link": "#p=p-c32pbvapd"
   },
   {
    "id": "item:p-pg8em0rt7",
-   "name": "خاتم الألماس الأبيض"
+   "name": "خاتم الألماس الأبيض",
+   "img": "assets/img/u-4iaacq7bx.jpg",
+   "link": "#p=p-pg8em0rt7"
   },
   {
    "id": "item:p-zzas92mr7",
-   "name": "سنسال قلوب"
+   "name": "سنسال قلوب",
+   "img": "https://drive.google.com/thumbnail?id=1CrYZoJaVDQAVL4AfJcD_VQq61f0j8EVp&sz=w1600",
+   "link": "#p=p-zzas92mr7"
   },
   {
    "id": "item:n-lira-halabi",
-   "name": "سنسال ليره داير حلبي"
+   "name": "سنسال ليره داير حلبي",
+   "img": "assets/img/n1.jpg",
+   "link": "#p=n-lira-halabi"
   },
   {
    "id": "item:r-lira-halabi",
-   "name": "خاتم ليره داير حلبي"
+   "name": "خاتم ليره داير حلبي",
+   "img": "assets/img/r1.jpg",
+   "link": "#p=r-lira-halabi"
   },
   {
    "id": "item:n-lira",
-   "name": "سنسال ليرا"
+   "name": "سنسال ليرا",
+   "img": "assets/img/bust1.jpg",
+   "link": "#p=n-lira"
   },
   {
    "id": "item:n-leaf",
-   "name": "سنسال ورق شجر"
+   "name": "سنسال ورق شجر",
+   "img": "assets/img/bust2.jpg",
+   "link": "#p=n-leaf"
   },
   {
    "id": "item:r-circles",
-   "name": "خاتم دوائر"
+   "name": "خاتم دوائر",
+   "img": "assets/img/r-circles.jpg",
+   "link": "#p=r-circles"
   },
   {
    "id": "item:r-royal",
-   "name": "خاتم ورق الشجر"
+   "name": "خاتم ورق الشجر",
+   "img": "assets/img/u-v2ag5u2vb.jpg",
+   "link": "#p=r-royal"
   },
   {
    "id": "item:b-rose",
-   "name": "أسورة وردة"
+   "name": "أسورة وردة",
+   "img": "assets/img/u-bp9j74t76.jpg",
+   "link": "#p=b-rose"
   },
   {
    "id": "item:b-crystal",
-   "name": "أسورة الكريستال"
+   "name": "أسورة الكريستال",
+   "img": "assets/img/u-d8kva32p4.jpg",
+   "link": "#p=b-crystal"
   },
   {
    "id": "item:b-leaf",
-   "name": "أسورة ورق الشجر"
+   "name": "أسورة ورق الشجر",
+   "img": "assets/img/u-81dkm4068.jpg",
+   "link": "#p=b-leaf"
   },
   {
    "id": "item:e-drop",
-   "name": "قراط الدمعة"
+   "name": "قراط الدمعة",
+   "img": "assets/img/u-a674oepti.jpg",
+   "link": "#p=e-drop"
   },
   {
    "id": "item:e-crystal",
-   "name": "قراط الكريستال"
+   "name": "قراط الكريستال",
+   "img": "assets/img/u-4sqep1i1k.jpg",
+   "link": "#p=e-crystal"
   },
   {
    "id": "item:e-leaf",
-   "name": "قراط ورقة"
+   "name": "قراط ورقة",
+   "img": "assets/img/u-ubqq29o92.jpg",
+   "link": "#p=e-leaf"
   },
   {
    "id": "item:n-royal",
-   "name": "سنسال الإطار الملكي"
+   "name": "سنسال الإطار الملكي",
+   "img": "assets/img/u-b1c38athr.jpg",
+   "link": "#p=n-royal"
   },
   {
    "id": "item:s-tear",
-   "name": "طقم الدمعة"
+   "name": "طقم الدمعة",
+   "img": "assets/img/s1.jpg",
+   "link": "#p=s-tear"
   },
   {
    "id": "item:s-ruby",
-   "name": "طقم الياقوت"
+   "name": "طقم الياقوت",
+   "img": "assets/img/s2.jpg",
+   "link": "#p=s-ruby"
   },
   {
    "id": "item:s-water",
-   "name": "طقم قطرة ماء"
+   "name": "طقم قطرة ماء",
+   "img": "assets/img/s3.jpg",
+   "link": "#p=s-water"
   },
   {
    "id": "item:s-leaf",
-   "name": "طقم ورقة الشجر"
+   "name": "طقم ورقة الشجر",
+   "img": "assets/img/s4.jpg",
+   "link": "#p=s-leaf"
   },
   {
    "id": "item:g-box",
-   "name": "بطاقة المناسبة الجميلة"
+   "name": "بطاقة المناسبة الجميلة",
+   "img": "assets/img/u-3t45u2lqf.jpg",
+   "link": "#p=g-box"
   },
   {
    "id": "item:g-card1",
-   "name": "علبة ساعة راقية"
+   "name": "علبة ساعة راقية",
+   "img": "assets/img/u-hkm8vs7pj.jpg",
+   "link": "#p=g-card1"
   },
   {
    "id": "item:g-card2",
-   "name": "علبة مخمل وبطاقة تهنئة"
+   "name": "علبة مخمل وبطاقة تهنئة",
+   "img": "assets/img/u-7vrucsbpt.jpg",
+   "link": "#p=g-card2"
   },
   {
    "id": "item:g-velvet",
-   "name": "علبة مخمل للخاتم"
+   "name": "علبة مخمل للخاتم",
+   "img": "assets/img/u-quwj7wpng.jpg",
+   "link": "#p=g-velvet"
   },
   {
    "id": "item:g-bouquet",
-   "name": "بوكيه العروس الوردي"
+   "name": "بوكيه العروس الوردي",
+   "img": "assets/img/u-b0gpzvlzm.jpg",
+   "link": "#p=g-bouquet"
   },
   {
    "id": "item:g-groom",
-   "name": "بكج العريس"
+   "name": "بكج العريس",
+   "img": "assets/img/u-luqwiziqr.jpg",
+   "link": "#p=g-groom"
   },
   {
    "id": "item:g-silver",
-   "name": "خاتم فضة رجالي"
+   "name": "خاتم فضة رجالي",
+   "img": "assets/img/u-qvomr2igl.jpg",
+   "link": "#p=g-silver"
+  },
+  {
+   "id": "wed:0",
+   "name": "مهر عروس 1",
+   "img": "assets/img/wed1.jpg",
+   "link": "#w=0"
+  },
+  {
+   "id": "wed:1",
+   "name": "مهر عروس 2",
+   "img": "assets/img/wed2.jpg",
+   "link": "#w=1"
+  },
+  {
+   "id": "wed:2",
+   "name": "مهر عروس 3",
+   "img": "assets/img/wed3.jpg",
+   "link": "#w=2"
   }
  ],
+ "area": {
+  "on": true,
+  "list": [
+   {
+    "ar": "شمال غزة",
+    "en": "North Gaza"
+   },
+   {
+    "ar": "مدينة غزة",
+    "en": "Gaza City"
+   },
+   {
+    "ar": "الوسطى",
+    "en": "Middle Area"
+   },
+   {
+    "ar": "خان يونس",
+    "en": "Khan Younis"
+   },
+   {
+    "ar": "رفح",
+    "en": "Rafah"
+   },
+   {
+    "ar": "خارج غزة",
+    "en": "Outside Gaza"
+   }
+  ]
+ },
  "sections": [
   {
    "id": "ipstory",

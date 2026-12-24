@@ -1,4 +1,4 @@
-/* لوحة المالك — إحصائيات الموقع والإعدادات المباشرة (استوديو رانيا v45)
+/* لوحة المالك — إحصائيات الموقع والإعدادات المباشرة (استوديو رانيا v47)
    يعمل فقط إذا كان window.SITE.owner.on = true
    - يسجّل الأحداث: زيارة، مشاهدة منتج، مشاركة، طلب
    - يقرأ إعدادات المالك (سعر الغرام، إخفاء الأسعار، الأقسام المختارة) من قاعدة البيانات أو من هذا الجهاز في وضع التجربة */
@@ -9,6 +9,9 @@
   var SID = String(O.site || 'site').replace(/[^\w-]/g, '') || 'site', SB = O.sb || {};
   var URL0 = String(SB.url || '').replace(/\/+$/, ''), KEY = String(SB.key || ''), LIVE = !!(URL0 && KEY);
   var EDIT = !!window.__RS_EDIT;
+  /* v47: فتح المنتج من لوحة المالك للمعاينة لا يُحسب زيارة ولا مشاهدة */
+  var PREV = /[?&]ownpv=1\b/.test(location.search); try { if (window.parent !== window && window.parent.__OWN_ADMIN) PREV = true } catch (e) { }
+  var TZ = ''; try { TZ = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 60) } catch (e) { }
   var ls = {
     get: function (k) { try { return localStorage.getItem(k) } catch (e) { return null } },
     set: function (k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
@@ -83,15 +86,21 @@
 
   /* ===== تسجيل الأحداث ===== */
   var seen = {}, last = {};
+  /* قاعدة بيانات لم يُشغَّل عليها تحديث v47 بعد: نرسل الأعمدة القديمة فقط حتى لا يضيع أي حدث */
+  var K_OLD = 'own-olddb-' + SID, OLD = +(ls.get(K_OLD) || 0) > Date.now() - 6 * 3600000, NEWC = ['vis', 'tz', 'area', 'dur'];
+  var H0 = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+  function strip(r) { var o = {}; for (var k in r) if (NEWC.indexOf(k) < 0) o[k] = r[k]; return o }
+  function post(rec) { return fetch(URL0 + '/rest/v1/site_events', { method: 'POST', keepalive: true, headers: H0, body: JSON.stringify(OLD ? strip(rec) : rec) }) }
   function send(rec) {
+    if (PREV) return;
     if (LIVE) {
       if (EDIT || LOCAL || BOT) return; /* معاينة الاستوديو والملفات المحلية لا تُرسل لقاعدة البيانات الحقيقية */
       try {
-        fetch(URL0 + '/rest/v1/site_events', { method: 'POST', keepalive: true, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(rec) }).catch(function () { });
+        post(rec).then(function (r) { if (r.status === 400 && !OLD) return r.text().then(function (t) { if (/column|PGRST204|schema cache/i.test(t)) { OLD = true; ls.set(K_OLD, String(Date.now())); post(rec) } }) }).catch(function () { });
       } catch (e) { }
       return;
     }
-    rec.created_at = new Date().toISOString();
+    rec.created_at = new Date().toISOString(); if (rec.kind === 'visit') rec.last_at = rec.created_at;
     var a = jget(K_EV, []); a.push(rec); if (a.length > 6000) a = a.slice(-6000); ls.set(K_EV, JSON.stringify(a));
   }
   function track(kind, id, name, x) {
@@ -99,7 +108,9 @@
     if (kind === 'view') { if (seen[id]) return; seen[id] = 1 }
     else if (kind !== 'visit') { var dk = kind + '|' + (id || ''), now = Date.now(); if (last[dk] && now - last[dk] < 4000) return; last[dk] = now } /* ضغطة واحدة = حدث واحد */
     x = x || {};
-    var rec = { site: SID, kind: kind, product: id ? String(id).slice(0, 80) : null, pname: name ? String(name).slice(0, 160) : null, vid: vid, ref: x.ref ? String(x.ref).slice(0, 60) : null, lang: lang(), dev: dev };
+    var rec = { site: SID, kind: kind, product: id ? String(id).slice(0, 80) : null, pname: name ? String(name).slice(0, 160) : null, vid: vid, ref: x.ref ? String(x.ref).slice(0, 60) : null, lang: lang(), dev: dev, vis: VIS || null, tz: TZ || null };
+    if (kind === 'visit') rec.dur = 0;
+    if (kind === 'order') { var ar = x.area || (Area && Area.get()); if (ar) rec.area = String(ar).slice(0, 60) }
     if (+x.qty > 0) rec.qty = Math.round(+x.qty);
     if (+x.amount > 0) rec.amount = Math.round(+x.amount);
     send(rec);
@@ -144,9 +155,65 @@
     if (/google\./.test(r)) return 'google';
     return r.replace(/^www\./, '').slice(0, 40);
   }
-  /* زيارة = فتح الموقع بعد غياب 30 دقيقة أو أكثر (أو في يوم جديد). الجهاز نفسه يبقى زائراً واحداً مهما زار */
-  var lastK = 'own_last_' + SID, nowT = Date.now(), lastT = +(ls.get(lastK) || ck(lastK) || 0), d0 = new Date(), dl = new Date(lastT);
+  /* زيارة = فتح الموقع بعد غياب 30 دقيقة أو أكثر (أو في يوم جديد). الجهاز نفسه يبقى زائراً واحداً مهما زار.
+     v47: لكل زيارة معرّف، وتُحسب مدتها: الوقت والموقع ظاهر أمام الزائر فقط (لا في الخلفية)، ويتوقف العدّ بعد 5 دقائق بلا أي لمسة أو تمرير.
+     المدة تُحفظ أثناء التصفح (كل دقيقة وعند مغادرة الصفحة) بتحديث سطر الزيارة نفسه، لا بإضافة أسطر. */
+  var lastK = 'own_last_' + SID, visK = 'own_vis_' + SID, durK = 'own_dur_' + SID, VIS = ls.get(visK) || ck(visK) || '', ACC = 0, ON = 0, ACT = Date.now(), SENT = 0, PING = true;
+  var dj = jget(durK, null); if (dj && dj.v === VIS) ACC = +dj.s || 0;
   var touch = function () { var n = String(Date.now()); ls.set(lastK, n); setCk(lastK, n, 2) };
-  if (!lastT || nowT - lastT > 30 * 60000 || dl.toDateString() !== d0.toDateString()) hints.then(function () { track('visit', null, null, { ref: src() }) });
-  touch(); ['click', 'scroll', 'keydown'].forEach(function (ev) { var tm = 0; addEventListener(ev, function () { if (Date.now() - tm > 60000) { tm = Date.now(); touch() } }, { passive: true, capture: true }) });
+  var lastAt = function () { return +(ls.get(lastK) || ck(lastK) || 0) };
+  function isNew() { var lt = lastAt(); return !lt || !VIS || Date.now() - lt > 30 * 60000 || new Date(lt).toDateString() !== new Date().toDateString() }
+  function elapsed() { var a = ACC; if (ON) a += Math.max(0, Math.min(Date.now(), ACT + 5 * 60000) - ON) / 1000; return Math.round(a) }
+  function keep() { ls.set(durK, JSON.stringify({ v: VIS, s: elapsed() })) }
+  function ping(force) {
+    var s0 = elapsed(); keep(); if (!VIS || !PING || PREV || (LIVE && (EDIT || LOCAL || BOT))) return;
+    if (s0 - SENT < (force ? 2 : 10)) return; SENT = s0;
+    if (!LIVE) { var a = jget(K_EV, []); for (var i = a.length - 1; i >= 0; i--) if (a[i].kind === 'visit' && a[i].vis === VIS) { a[i].dur = Math.max(a[i].dur || 0, s0); a[i].last_at = new Date().toISOString(); ls.set(K_EV, JSON.stringify(a)); break } return }
+    if (OLD) return;
+    try { fetch(URL0 + '/rest/v1/rpc/site_visit_ping', { method: 'POST', keepalive: true, headers: H0, body: JSON.stringify({ p_site: SID, p_vis: VIS, p_sec: s0 }) }).then(function (r) { if (r.status === 404) PING = false }).catch(function () { }) } catch (e) { }
+  }
+  function pause() { if (ON) { ACC = elapsed(); ON = 0 } ping(true) }
+  function resume() {
+    if (PREV || document.visibilityState === 'hidden') return;
+    if (isNew()) { if (ON) pause(); VIS = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-5); ls.set(visK, VIS); setCk(visK, VIS, 2); ACC = 0; SENT = 0; keep(); hints.then(function () { track('visit', null, null, { ref: src() }) }) }
+    if (!ON) { ON = Date.now(); ACT = ON } touch();
+  }
+  resume();
+  ['click', 'scroll', 'keydown', 'touchstart', 'pointermove'].forEach(function (ev) { var tm = 0; addEventListener(ev, function () { var n = Date.now(); if (n - ACT > 5 * 60000 && ON) { ACC = elapsed(); ON = n } ACT = n; if (!ON && document.visibilityState !== 'hidden') resume(); if (n - tm > 60000) { tm = n; touch() } }, { passive: true, capture: true }) });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') pause(); else resume() });
+  addEventListener('pagehide', pause); addEventListener('pageshow', function (e) { if (e.persisted) resume() });
+  setInterval(function () { if (ON && document.visibilityState !== 'hidden') { if (Date.now() - ACT < 5 * 60000) touch(); ping() } }, 60000);
+
+  /* ===== v47: منطقة الزبون مع الطلب (يختارها مرة، وتُحفظ على جهازه) ===== */
+  var Area = (function () {
+    var A = O.area || {}, K = 'own-area-' + SID, en = function () { return lang() === 'en' };
+    var list = function () { return (A.list || []).map(function (x) { return typeof x === 'string' ? { ar: x, en: x } : x }).filter(function (x) { return x && (x.ar || x.en) }) };
+    var on = function () { return !!A.on && list().length > 0 };
+    var nmA = function (x) { return en() ? (x.en || x.ar) : (x.ar || x.en) };
+    function get() { if (!on()) return ''; var v = ls.get(K) || ck('own_area') || ''; return list().some(function (x) { return x.ar === v }) ? v : '' }
+    function label(v) { var x = list().filter(function (y) { return y.ar === v })[0]; return x ? nmA(x) : v }
+    function css() { if (document.getElementById('own-area-css')) return; var C = O.colors || {}, st = document.createElement('style'); st.id = 'own-area-css';
+      st.textContent = '#own-area{position:fixed;inset:0;z-index:2147483000;background:#0008;display:flex;align-items:flex-end;justify-content:center;font-family:inherit}#own-area .bx{width:min(440px,100%);max-height:86vh;overflow:auto;background:var(--oa-bg);color:var(--oa-ink);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #0005}@media(min-width:600px){#own-area{align-items:center}#own-area .bx{border-radius:22px}}#own-area h3{margin:0 0 2px;font-size:17px;font-weight:800}#own-area p{margin:0 0 12px;font-size:13px;opacity:.7}#own-area .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}#own-area .g button{border:1.5px solid var(--oa-line);background:none;color:inherit;border-radius:14px;padding:12px 8px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}#own-area .g button.on{border-color:var(--oa-acc);background:var(--oa-acc);color:var(--oa-on)}#own-area .oa-x{display:block;margin:12px auto 0;background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}' +
+        '#own-pill{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147482000;background:var(--oa-bg);color:var(--oa-ink);border:1px solid var(--oa-line);border-radius:30px;padding:7px 8px 7px 14px;font-size:13px;box-shadow:0 6px 24px #0003;display:flex;gap:8px;align-items:center;white-space:nowrap;font-family:inherit}#own-pill button{border:0;background:var(--oa-acc);color:var(--oa-on);border-radius:20px;padding:4px 10px;font:inherit;font-weight:700;font-size:12px;cursor:pointer}';
+      (document.head || document.documentElement).appendChild(st); void C }
+    function theme(el) { var C = O.colors || {}, bg = '#fff', ink = '#1d2433';
+      try { var b = getComputedStyle(document.body).backgroundColor, m = b.match(/\d+/g); if (m && m.length >= 3 && (m.length < 4 || +m[3] > 0)) { var L = (+m[0] * 299 + +m[1] * 587 + +m[2] * 114) / 1000; if (L < 110) { bg = '#1f1f24'; ink = '#f5f1e8' } } } catch (e) { }
+      el.style.setProperty('--oa-bg', bg); el.style.setProperty('--oa-ink', ink); el.style.setProperty('--oa-line', bg === '#fff' ? '#e5ddcf' : '#ffffff33'); el.style.setProperty('--oa-acc', C.gold || '#c4a061'); el.style.setProperty('--oa-on', '#1d1d1d') }
+    function pick(cb, cur) {
+      css(); var o = document.getElementById('own-area'); if (o) o.remove(); o = document.createElement('div'); o.id = 'own-area'; theme(o); o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.dir = en() ? 'ltr' : 'rtl';
+      o.innerHTML = '<div class="bx"><h3>' + (en() ? 'Where are you ordering from?' : 'من أي منطقة تطلب؟') + '</h3><p>' + (en() ? 'So the shop knows your area. We remember it on this device.' : 'حتى يعرف المحل منطقتك. نحفظها على جهازك فلا نسألك مرة أخرى.') + '</p><div class="g">' +
+        list().map(function (x) { return '<button type="button" data-ar="' + String(x.ar).replace(/"/g, '&quot;') + '" class="' + (x.ar === cur ? 'on' : '') + '">' + String(nmA(x)).replace(/[<&]/g, '') + '</button>' }).join('') + '</div><button type="button" class="oa-x" data-x>' + (en() ? 'Cancel' : 'إلغاء') + '</button></div>';
+      o.addEventListener('click', function (e) { var b = e.target.closest('[data-ar]'); if (b) { ls.set(K, b.dataset.ar); setCk('own_area', b.dataset.ar, 400); o.remove(); if (cb) cb(b.dataset.ar); return } if (e.target === o || e.target.closest('[data-x]')) o.remove() });
+      document.body.appendChild(o);
+    }
+    function pill(v) { css(); var p = document.getElementById('own-pill'); if (p) p.remove(); p = document.createElement('div'); p.id = 'own-pill'; theme(p); p.dir = en() ? 'ltr' : 'rtl';
+      p.innerHTML = '<span>' + (en() ? 'Your area: ' : 'منطقتك: ') + '<b>' + String(label(v)).replace(/[<&]/g, '') + '</b></span><button type="button">' + (en() ? 'Change' : 'تغيير') + '</button>';
+      p.querySelector('button').onclick = function () { p.remove(); pick(function (nv) { toastA(nv) }, v) }; document.body.appendChild(p); clearTimeout(pill.t); pill.t = setTimeout(function () { p.remove() }, 6000) }
+    function toastA(v) { pill(v) }
+    /* قبل إرسال الطلب: إن لم يختر الزبون منطقته نسأله، ثم نكمل الضغطة نفسها */
+    function gate(again) { if (!on()) return false; var v = get(); if (v) { pill(v); return false } pick(function () { try { again() } catch (e) { } }); return true }
+    function line() { var v = get(); return v ? (en() ? 'Area: ' : 'المنطقة: ') + label(v) : '' }
+    return { on: on, get: get, gate: gate, line: line, label: label, pick: pick };
+  })();
+  window.__ownArea = Area;
 })();

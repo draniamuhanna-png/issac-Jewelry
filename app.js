@@ -31,7 +31,7 @@ const T = {
   cardS:'راجعي اختياراتك قبل مشاركتها مع صاحب المحل', myPicks:'اختيارات مهري', budgetSel:'الميزانية المحددة', finalTotal:'الإجمالي النهائي',
   disc:'معاينة تجريبية · الأسعار والأوزان للتوضيح', shareWa:'أرسلي طلبك لصاحب المحل', saveImg:'حفظ البطاقة كصورة', cardNote:'احفظي بطاقة المهر كصورة، ثم أرفقيها في محادثة المحل.',
   empty:'لم تختاري قطعاً بعد', copied:'تم النسخ', saved:'تم حفظ صورة البطاقة', inq:'مرحباً، أرغب بالاستفسار عن:', wedMsg:'مرحباً، أرغب بالاستفسار عن هذا المهر (صورة رقم',
-  soon:'سيتم إضافة موديلات هذا القسم قريباً', rev:'تقييم', mahrMsg:'مرحباً، هذه بطاقة مهري من موقع', noBudget:'اختاري الميزانية أولاً', back:'رجوع', none:'بدون', allPieces:'كل القطع', clearFilter:'مسح الفلتر', noFit:'لا يوجد بديل أخف من هذا الصنف ضمن ميزانيتك. عدّلي الميزانية أو أزيلي قطعة أخرى.' },
+  soon:'سيتم إضافة موديلات هذا القسم قريباً', rev:'تقييم', mahrMsg:'مرحباً، هذه بطاقة مهري من موقع', noBudget:'اختاري الميزانية أولاً', back:'رجوع', home:'الرئيسية', none:'بدون', allPieces:'كل القطع', clearFilter:'مسح الفلتر', noFit:'لا يوجد بديل أخف من هذا الصنف ضمن ميزانيتك. عدّلي الميزانية أو أزيلي قطعة أخرى.' },
  en: { search:'Search', heroT:'Details of Beauty', heroS:'Discover our gold jewelry collection', heroB:'Explore models', wd:'Working Days', wh:'Working Hours',
   cats:'Luxury Jewelry Collections', clear:'Clear', gi:'Gold Price Today', g7:'Last 7 days', today:'Today', hi:'High', lo:'Low', upd:'Last update:', det:'Price details', mahrT:'Build Your Mahr', mahrS:'Choose within your budget',
   start:'Start now', wed:'Latest Brides’ Mahr', welT:'Build your mahr at your pace', welS:'Pick your pieces within your budget and send them to us', later:'Later',
@@ -49,7 +49,7 @@ const T = {
   cardS:'Review your choices before sharing them with the shop', myPicks:'My Mahr Choices', budgetSel:'Selected budget', finalTotal:'Final total',
   disc:'Preview only · prices and weights are indicative', shareWa:'Send your request to the shop', saveImg:'Save card as image', cardNote:'Save the mahr card as an image, then attach it in the shop chat.',
   empty:'No pieces selected yet', copied:'Copied', saved:'Card image saved', inq:'Hello, I’d like to ask about:', wedMsg:'Hello, I’d like to ask about this mahr (photo no.',
-  soon:'Models for this section are coming soon', rev:'reviews', mahrMsg:'Hello, this is my mahr card from', noBudget:'Choose a budget first', back:'Back', none:'None', allPieces:'All pieces', clearFilter:'Clear filter', noFit:'No lighter option in this type fits your budget. Adjust the budget or remove another piece.' }
+  soon:'Models for this section are coming soon', rev:'reviews', mahrMsg:'Hello, this is my mahr card from', noBudget:'Choose a budget first', back:'Back', home:'Home', none:'None', allPieces:'All pieces', clearFilter:'Clear filter', noFit:'No lighter option in this type fits your budget. Adjust the budget or remove another piece.' }
 };
 Object.assign(T.ar, {"pkgT":"محتويات البكج","pkgS":"اختاري ما تريدينه، والسعر يتحدث فوراً","of":"من","itemsN":"عناصر مختارة","base":"العلبة والتغليف","must":"أساسي","total":"الإجمالي","orderPkg":"طلب بكج","without":"بدون","cardT":"اختاري تصميم البطاقة","cardS":"مرّري بين التصاميم واختاري واحداً أو أكثر للطباعة","pickD":"اختاري هذا التصميم للطباعة","pickedD":"مختار للطباعة","dsgN":"التصميم رقم","needD":"اختاري التصميم الذي تريدين طباعته أولاً","qty":"العدد","each":"للقطعة","cText":"النص على البطاقة","cTextPh":"الأسماء، التاريخ، العبارة…","cNote":"تعديل تطلبينه على التصميم (اختياري)","cNoteS":"التعديل المطلوب","cNotePh":"مثال: تغيير اللون للوردي، تكبير الخط…","orderCard":"طلب بطاقة","pkgCnt":"عناصر","photoT":"اختاري الصورة التي تُرسل","photoS":"لكل صورة رقم، ويمكنك اختيار أكثر من صورة؛ المختارة تصل مع طلبك أو مشاركتك","pickP":"اختاري هذه الصورة","pickedP":"مختارة","photoN":"الصورة رقم","gSum":"مجموع الجرامات","silver":"فضة","pickWp":"اختاري الوزن","pickedDs":"التصاميم المختارة","pickedPs":"الصور المختارة","baseImg":"أساسية في الهدية","baseP":"الأساسي","cPhoto":"إن كانت البطاقة بصور وتريدين وضع صورك أنتِ، أرسليها لنا على واتساب بعد تأكيد الاتفاق على الطلب.","cPhotoS":"بطاقة بصور: سأرسل صوري على واتساب بعد الاتفاق","saveGift":"حفظ بطاقة الهدية كصورة","giftCardNote":"بطاقة الهدية فيها اختياراتك فقط. على الجوال تُرسل كصورة مباشرة، ومن الكمبيوتر احفظيها ثم أرفقيها في واتساب.","chosenT":"اختياراتي","cardFoot":"للطلب تواصلي معنا على واتساب"}); Object.assign(T.en, {"pkgT":"Package contents","pkgS":"Choose what you want; the price updates instantly","of":"of","itemsN":"items chosen","base":"Box & wrapping","must":"Included","total":"Total","orderPkg":"Package order","without":"Without","cardT":"Choose the card design","cardS":"Swipe through the designs and choose one or more to print","pickD":"Choose this design to print","pickedD":"Chosen to print","dsgN":"Design no.","needD":"Choose the design to print first","qty":"Quantity","each":"each","cText":"Text on the card","cTextPh":"Names, date, wording…","cNote":"Changes to the design (optional)","cNoteS":"Requested changes","cNotePh":"e.g. make it pink, bigger font…","orderCard":"Card order","pkgCnt":"items","photoT":"Choose the photo to send","photoS":"Each photo is numbered; choose one or more to send with your order or share","pickP":"Choose this photo","pickedP":"Chosen","photoN":"Photo no.","gSum":"Total grams","silver":"Silver","pickWp":"Choose the weight","pickedDs":"Chosen designs","pickedPs":"Chosen photos","baseImg":"Included in the gift","baseP":"Base","cPhoto":"If the card has photos and you want your own, send them to us on WhatsApp after we confirm the order.","cPhotoS":"Photo card: I’ll send my photos on WhatsApp after we agree","saveGift":"Save the gift card as an image","giftCardNote":"The gift card shows only your choices. On a phone it is sent as an image; on a computer save it and attach it in WhatsApp.","chosenT":"My choices","cardFoot":"To order, message us on WhatsApp"});
 Object.assign(T.ar, { gType: 'النوع', kr2: 'عيار', stones: 'أحجار', allT: 'الكل', giftNote: 'كل الهدايا يمكن طلبها وحدها، دون شراء ذهب' }); Object.assign(T.en, { gType: 'Type', kr2: 'Karat', stones: 'Stones', allT: 'All', giftNote: 'Every gift can be ordered on its own, without buying gold' });
@@ -86,6 +86,7 @@ const IC = {
  sort:'<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>', down:'<path d="M6 9l6 6 6-6"/>',
  expand:'<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>'
 };
+IC.home = '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/>';
 Object.assign(IC, {
  ig:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor"/>',
  tt:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2.2 4.4 5 4.6"/>',
@@ -142,7 +143,12 @@ const waLink = txt => `https://wa.me/${waNum}?text=${encodeURIComponent(txt)}`;
    حيث لا يمكن مشاركة الصور (الكمبيوتر): تُحفظ البطاقة على الجهاز وتُفتح محادثة المحل بالرسالة لإرفاقها. رابط واتساب وحده لا يحمل صوراً. */
 const canFiles = fl => { try { return !!(window.isSecureContext && location.protocol !== 'file:' && typeof navigator.share === 'function' && navigator.canShare && navigator.canShare({ files: fl })) } catch (e) { return false } };
 const filesOK = () => canFiles([new File(['x'], 'card.png', { type: 'image/png' })]);
+/* v47: منطقة الزبون مع الطلب (من إعدادات لوحة المالك). أول طلب يسأل، ثم تُحفظ على الجهاز */
+const areaGate = again => { try { return !!(window.__ownArea && window.__ownArea.gate(again)) } catch (e) { return false } };
+const areaLine = () => { try { return (window.__ownArea && window.__ownArea.line()) || '' } catch (e) { return '' } };
+const withArea = txt => { const l = areaLine(); return l && !String(txt).includes(l) ? txt + '\n' + l : txt };
 async function sendShop(text, files, pre) {
+  text = withArea(text);
   { const c = window.__ownCur || {}; own('order', c.id || null, c.name || null, c.x); if (c.x) delete c.x }
   files = (files || []).filter(Boolean);
   if (files.length && !pre && canFiles(files)) {
@@ -416,7 +422,7 @@ async function barsCard(r, when) {
   else { x.fillStyle = C.mut; x.font = '700 28px Cairo, sans-serif'; x.fillText(t('barsTot'), W / 2, y + 48); x.fillStyle = C.gold2 || C.gold; x.font = '800 62px Cairo, sans-serif'; x.direction = 'ltr'; x.fillText('₪ ' + fmt(barsPrice(BST.k, r.w, BST.n, r)), W / 2, y + 120); x.direction = rtl ? 'rtl' : 'ltr' }
   y += 180;
   x.fillStyle = C.mut; x.font = '700 28px Cairo, sans-serif';
-  x.fillText(ask ? t('barsNoteAsk') : `${barsFixed(r) ? '' : t('barsG') + ' ' + BST.k + ': ' + fmt(Math.round(barsGram(BST.k))) + ' ₪ · '}${t('barsAt')} ${when.date} ${t('barsAtT')} ${when.time}`, W / 2, y + 20, W - 2 * P - 40);
+  x.fillText((areaLine() ? areaLine() + ' · ' : '') + (ask ? t('barsNoteAsk') : `${barsFixed(r) ? '' : t('barsG') + ' ' + BST.k + ': ' + fmt(Math.round(barsGram(BST.k))) + ' ₪ · '}${t('barsAt')} ${when.date} ${t('barsAtT')} ${when.time}`), W / 2, y + 20, W - 2 * P - 40);
   if (!ask) { x.font = '600 26px Cairo, sans-serif'; x.fillText(t('barsNote'), W / 2, y + 62, W - 2 * P - 40) }
   y += 100; rr(P + 15, y, W - 2 * P - 30, 100, 50); x.fillStyle = gg; x.fill(); x.fillStyle = '#2b2219'; x.font = '800 38px Cairo, sans-serif';
   const num = (S.whatsappShow && S.whatsappShow[0]) || ''; x.fillText(t('pcOrder') + (num ? '  ·  \u200E' + num : ''), W / 2, y + 64, W - 2 * P - 80);
@@ -431,7 +437,7 @@ document.addEventListener('click', async e => {
   if (i) { BST.i = +i.dataset.bi; barsRender(); const r = barsRows()[BST.i]; if (r) { const c = barsCur(r); own('view', c.id, c.n) } return }
   if (q) { BST.n = Math.max(1, Math.min(99, BST.n + +q.dataset.bq)); barsRender(); const r = barsRows()[BST.i]; if (r) { const c = barsCur(r); own('view', c.id, c.n) } return }
   if (sh) { const r = barsRows()[BST.i]; if (!r) return; const c = barsCur(r); own('view', c.id, c.n); Share.share({ title: c.n, img: drv(barsImg(r)), link: barsLink(r), text: c.n + ' — ' + nm(S.brand) }); return }
-  if (s) { const r = barsRows()[BST.i]; if (!r) return; const c = barsCur(r); own('view', c.id, c.n); window.__ownCur.x = { qty: BST.n, amount: B.ask ? 0 : barsPrice(BST.k, r.w, BST.n, r) }; const when = barsWhen(), pre = filesOK() ? null : window.open('', '_blank'); toast(t('prepCard')); let f = null; try { f = await barsCard(r, when) } catch (x) {} await sendShop(barsText(r, when), [f], pre) }
+  if (s) { if (areaGate(() => s.click())) return; const r = barsRows()[BST.i]; if (!r) return; const c = barsCur(r); own('view', c.id, c.n); window.__ownCur.x = { qty: BST.n, amount: B.ask ? 0 : barsPrice(BST.k, r.w, BST.n, r) }; const when = barsWhen(), pre = filesOK() ? null : window.open('', '_blank'); toast(t('prepCard')); let f = null; try { f = await barsCard(r, when) } catch (x) {} await sendShop(barsText(r, when), [f], pre) }
 });
 window.__yjBars = () => { try { barsRender() } catch (e) { } };
 window.__barsCard = async () => { const r = barsRows()[BST ? BST.i : 0]; if (!r) return null; return barsCard(r, barsWhen()) };
@@ -698,8 +704,8 @@ const Share = (() => {
     sheet(t('waWho'), img, (card ? `<button type="button" class="shopt wa big" id="shShop">${ic('wa')}<span>${t('waShop')}</span></button>` : opt(shop, 'wa', t('waShop'), 'wa big')) + `<button type="button" class="shopt big" id="shFriend">${ic('share')}<span>${t('waFriend')}</span></button>` + (card ? `<button type="button" class="shopt big" id="shSave">${ic('down')}<span>${t(pc ? 'savePc' : 'saveGift')}</span></button>` : ''),
       card ? t(pc ? 'pcNote' : 'giftCardNote') : link ? t('waNote') : t('shNoteLocal')); $('#shImg').classList.toggle('gcard', !!card); if (card) $('#shSave').onclick = () => saveFileX(card);
     $('#shFriend').onclick = () => { closeOv('shs'); share({ title, img, link, text: friendText, card, pc }) };
-    if (card) $('#shShop').onclick = () => { closeOv('shs'); sendShop(shopTx, [card]) };
-    else { const a = $('#shBody .shopt.wa'); if (a) a.addEventListener('click', () => { const c = window.__ownCur || {}; own('order', c.id || null, c.name || title || null) }) }
+    if (card) $('#shShop').onclick = () => { if (areaGate(() => $('#shShop') && $('#shShop').click())) return; closeOv('shs'); sendShop(shopTx, [card]) };
+    else { const a = $('#shBody .shopt.wa'); if (a) a.addEventListener('click', e => { if (areaGate(() => a.click())) { e.preventDefault(); return } a.href = waLink(withArea(shopTx)); const c = window.__ownCur || {}; own('order', c.id || null, c.name || title || null) }) }
   }
   return { share, wa, linkFor };
 })();
@@ -785,6 +791,7 @@ $('#wed').addEventListener('click', e => { const b = e.target.closest('button');
 function route() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('b') && barsCfg()) { const rows = barsRows(), j = rows.findIndex(x => barsId(x) === h.get('b')); if (j >= 0) { stack.slice().reverse().forEach(id => closeOv(id)); curCat = barsKey(); BST = BST || { k: barsKarats()[0], i: j, n: 1 }; BST.i = j; renderCats(); renderRail(); const c = barsCur(rows[j]); own('view', c.id, c.n, { ref: 'link' }); setTimeout(() => { const b = $('#bars'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 250) } return }
+  if (h.get('m') && S.mahr) { stack.slice().reverse().forEach(id => closeOv(id)); Mahr.open(); return }
   if (!h.get('p') && !h.get('l') && !h.has('w') && !h.get('c')) return;
   stack.slice().reverse().forEach(id => closeOv(id));
   if (h.get('p') && byId(h.get('p'))) Mahr.det(h.get('p'), 'browse', { k: h.get('k'), d: h.get('d'), w: h.get('w'), q: h.get('q') });
@@ -935,10 +942,14 @@ const Mahr = (() => {
     while (up) { up = false; for (const c of Object.keys(sel)) { const l = lists[c], i = l.findIndex(x => x.id === sel[c].id); if (i < l.length - 1) { const tryS = { ...sel, [c]: { id: l[i + 1].id } }; if (total(tryS) <= max) { sel[c] = tryS[c]; up = true } } } }
     st.sel = { ...sets, ...Object.fromEntries(Object.values(sel).map(s => [s.id, s])) };
   }
-  function open() { closeOv('welcome'); st.step = 1; render(); openOv('mahr'); $('#mfoot').classList.add('show'); $('#mahr').scrollTop = 0 }
+  function open() { closeOv('welcome'); st.step = 1; render(); openOv('mahr'); $('#mfoot').classList.add('show'); $('#mahr').scrollTop = 0; window.__ownCur = { id: 'mahr', name: t('mahrT') }; own('view', 'mahr', t('mahrT')) }
   function go(n) { st.step = Math.max(1, Math.min(4, n)); st.more = false; render(); $('#mahr').scrollTop = 0 }
   function back() { if (st.step > 1) go(st.step - 1); else closeOv('mahr') }
   $('#mBack').onclick = back;
+  /* v47: زر الرئيسية في كل شاشات «جهّزي مهرك» (وفي تفاصيل القطعة داخلها) */
+  { const hs = $('#mahr .shhead > :last-child'); const hb = `<button class="x mhome" type="button" data-home aria-label="${t('home')}" title="${t('home')}">${ic('home')}</button>`;
+    if (hs && !hs.matches('button')) hs.outerHTML = hb; const dh = $('#det .dhead .x'); if (dh) dh.insertAdjacentHTML('beforebegin', hb.replace('class="x mhome"', 'class="x mhome dhome"')) }
+  document.addEventListener('click', e => { if (!e.target.closest('[data-home]')) return; stack.slice().reverse().forEach(id => closeOv(id)); try { history.replaceState(null, '', location.pathname + location.search) } catch (x) { } scrollTo({ top: 0, behavior: 'smooth' }) });
 
   const head = (a, b) => `<h2 class="mt">${t(a)}</h2><p class="ms">${t(b)}</p>`;
   const totBlock = () => { const max = budgetMax(), tot = counted(), rem = max - tot, bad = rem < 0;
@@ -1003,7 +1014,7 @@ const Mahr = (() => {
       f.innerHTML = `<div class="in"><div class="tot"><div><span>${t('catPrice')}</span><b>${fmt(cs)} ₪</b></div><div style="text-align:end"><span>${t('goldTotal')}</span><b>${fmt(total())} ₪</b></div></div><div class="bar ${budgetMax() && counted() > budgetMax() ? 'bad' : ''}"><i style="width:${budgetMax() ? Math.min(100, counted() / budgetMax() * 100) : 0}%"></i></div><button type="button" class="gbtn" data-next>${t('next')}</button></div>`;
     } else if (st.step === 4) {
       f.innerHTML = `<div class="in"><button type="button" class="gbtn" id="mwa">${ic('wa')}<span>${t('shareWa')}</span></button><button type="button" class="skip" id="msave">${t('saveImg')}</button></div>`;
-      $('#mwa').onclick = async () => { window.__ownCur = { id: 'mahr', name: t('mahrT') }; const pre = filesOK() ? null : window.open('', '_blank'); toast(t('prepCard')); let f = null; try { f = await saveImage(1) } catch (e) { } await sendShop(cardText(), [f], pre) };
+      $('#mwa').onclick = async () => { if (areaGate(() => $('#mwa') && $('#mwa').click())) return; window.__ownCur = { id: 'mahr', name: t('mahrT') }; const pre = filesOK() ? null : window.open('', '_blank'); toast(t('prepCard')); let f = null; try { f = await saveImage(1) } catch (e) { } await sendShop(cardText(), [f], pre) };
       $('#msave').onclick = saveImage;
     } else {
       f.innerHTML = `<div class="in"><button type="button" class="gbtn" data-next ${st.b === -1 ? 'disabled' : ''}>${t('next')}</button><button type="button" class="skip" data-next>${t('skip')}</button></div>`;
@@ -1279,7 +1290,7 @@ $('#welGo').onclick = () => { LS.set('yj-wel', '1'); Mahr.open() };
 
 /* ===== التشغيل ===== */
 paintIcons(); applyTheme(); setupOnce(); renderStatic();
-if (S.welcome.enabled && !LS.get('yj-wel')) setTimeout(() => openOv('welcome'), 600);
+if (S.welcome.enabled && !LS.get('yj-wel') && !/[?&]ownpv=1/.test(location.search) && !(() => { try { return window.parent !== window && window.parent.__OWN_ADMIN } catch (e) { return false } })()) setTimeout(() => openOv('welcome'), 600); /* v47: لا إعلان دخول في معاينة لوحة المالك */
 if (S.gold && S.gold.sync && !window.__RS_EDIT) { setTimeout(goldLive, 800); setInterval(goldLive, 15 * 60e3); addEventListener('online', goldLive) }
 addEventListener('pageshow', e => { if (e.persisted) stack.slice().forEach(closeOv) });
 
@@ -1339,3 +1350,5 @@ window.__yj = {
   badge(); const lb = document.getElementById('lang'); if (lb) lb.addEventListener('click', () => setTimeout(badge, 30));
   if (on() && n.popup !== false && !window.__RS_EDIT) { const k = 'yj-nt-' + String(N(n.title) + N(n.text)).length; let seen = false; try { seen = n.once !== false && sessionStorage.getItem(k); sessionStorage.setItem(k, '1') } catch (e) {} if (!seen) { const go = () => { const w = document.getElementById('welcome'); if (w && (w.classList.contains('show') || w.classList.contains('open'))) return setTimeout(go, 400); open() }; setTimeout(go, 1000) } }
 })();
+
+/* v47 */

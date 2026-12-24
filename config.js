@@ -66,30 +66,30 @@ window.SITE = {
     }
   },
   "gold": {
-    "price": 337,
-    "change": "+0.0%",
+    "price": 340,
+    "change": "+1.2%",
     "karat": 21,
     "updated": {
-      "ar": "4:59 م",
-      "en": "4:59 PM"
+      "ar": "11:44 ص",
+      "en": "11:44 AM"
     },
     "detailsUrl": "https://goldprice.org/ar",
     "history": [
-      246,
       247,
       249,
       348,
       348,
       341,
       337,
-      337
+      336,
+      340
     ],
     "sync": true,
-    "histDay": "2026-12-23",
+    "histDay": "2026-12-24",
     "lastSync": {
-      "at": 1798037940981,
+      "at": 1798105476746,
       "src": "gold-api.com",
-      "oz": 11978.567837459344
+      "oz": 12073.128621953889
     }
   },
   "welcome": {
@@ -1482,7 +1482,8 @@ window.SITE = {
     "on": true,
     "site": "isaacjewellery",
     "url": "https://rzqhcqexeukcvutofpav.supabase.co",
-    "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6cWhjcWV4ZXVrY3Z1dG9mcGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMTgwODAsImV4cCI6MjExMzU5NDA4MH0.LuESZ2XKkOQ75QPTv-5Wjx7oWvi3escnikA-u4CL6Xg"
+    "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6cWhjcWV4ZXVrY3Z1dG9mcGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMTgwODAsImV4cCI6MjExMzU5NDA4MH0.LuESZ2XKkOQ75QPTv-5Wjx7oWvi3escnikA-u4CL6Xg",
+    "areas": "شمال غزة | North Gaza\nمدينة غزة | Gaza City\nالوسطى | Middle Area\nخان يونس | Khan Younis\nرفح | Rafah\nخارج غزة | Outside Gaza"
   },
   "ogPages": 1
 };
