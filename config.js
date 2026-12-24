@@ -66,12 +66,12 @@ window.SITE = {
     }
   },
   "gold": {
-    "price": 339,
-    "change": "+0.9%",
+    "price": 338,
+    "change": "+0.6%",
     "karat": 21,
     "updated": {
-      "ar": "1:36 م",
-      "en": "1:36 PM"
+      "ar": "2:49 م",
+      "en": "2:49 PM"
     },
     "detailsUrl": "https://goldprice.org/ar",
     "history": [
@@ -82,14 +82,14 @@ window.SITE = {
       341,
       337,
       336,
-      339
+      338
     ],
     "sync": true,
     "histDay": "2026-12-24",
     "lastSync": {
-      "at": 1798112189962,
+      "at": 1798116569074,
       "src": "gold-api.com",
-      "oz": 12048.502630124565
+      "oz": 12026.653569341352
     }
   },
   "welcome": {
@@ -368,7 +368,9 @@ window.SITE = {
         "assets/img/r2.jpg",
         "assets/img/r3.jpg"
       ],
-      "home": false
+      "home": false,
+      "model": "assets/models/r-lira-halabi-sx6tiq3om.glb",
+      "d3": true
     },
     {
       "id": "n-lira",
@@ -1308,7 +1310,7 @@ window.SITE = {
     }
   ],
   "d3": {
-    "on": false
+    "on": true
   },
   "notice": {
     "on": false,
@@ -1476,7 +1478,9 @@ window.SITE = {
     "assets/models/goldbar-1pjfkhw3j.glb": 823112,
     "assets/models/ip-bar.glb": 463844,
     "assets/models/ip-card.glb": 560116,
-    "assets/models/ip-coin.glb": 1252132
+    "assets/models/ip-coin.glb": 1252132,
+    "assets/models/r-lira-halabi-7wq45yuhg.glb": 11982212,
+    "assets/models/r-lira-halabi-sx6tiq3om.glb": 11982212
   },
   "owner": {
     "on": true,
